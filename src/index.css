@@ -1,0 +1,406 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap");
+
+@import "tailwindcss";
+
+/* Tailwind CSS 4 - Theme Mapping */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
+  --font-sans: var(--type-body);
+  --font-display: var(--type-display);
+}
+
+/* =========================================
+   DERMARIN DESIGN SYSTEM
+   Skin, Scalp & Beauty
+========================================= */
+
+:root,
+[data-theme="dermarin"] {
+  color-scheme: light;
+
+  /* Core Colors */
+  --background: oklch(0.985 0.008 88);
+  --foreground: oklch(0.285 0.035 112);
+
+  --card: oklch(0.997 0.004 88);
+  --card-foreground: oklch(0.285 0.035 112);
+
+  --popover: oklch(0.997 0.004 88);
+  --popover-foreground: oklch(0.285 0.035 112);
+
+  /* Olive Brand */
+  --primary: oklch(0.39 0.055 112);
+  --primary-foreground: oklch(0.985 0.008 88);
+
+  /* Sage */
+  --secondary: oklch(0.925 0.025 115);
+  --secondary-foreground: oklch(0.32 0.045 112);
+
+  /* Neutral */
+  --muted: oklch(0.955 0.012 100);
+  --muted-foreground: oklch(0.535 0.025 108);
+
+  /* Blush */
+  --accent: oklch(0.94 0.035 48);
+  --accent-foreground: oklch(0.36 0.045 75);
+
+  /* Status Colors */
+  --destructive: oklch(0.56 0.17 25);
+  --success: oklch(0.56 0.105 145);
+  --warning: oklch(0.72 0.12 75);
+
+  /* Borders */
+  --border: oklch(0.39 0.055 112 / 14%);
+  --input: oklch(0.39 0.055 112 / 19%);
+  --ring: oklch(0.53 0.07 112);
+
+  /* Brand */
+  --brand: oklch(0.39 0.055 112);
+  --brand-foreground: oklch(0.985 0.008 88);
+
+  /* Typography */
+  --type-body: "Vazirmatn", "IRANSans", Tahoma, system-ui, sans-serif;
+  --type-display: "Vazirmatn", "IRANSans", Tahoma, system-ui, sans-serif;
+  --type-display-weight: 700;
+
+  /* Shape */
+  --radius: 1.125rem;
+  --shape-control: 999px;
+  --shape-field: 0.875rem;
+  --shape-surface: 1.375rem;
+  --shape-overlay: 1.25rem;
+
+  /* Lines */
+  --line: 1px;
+  --line-field: 1px;
+  --line-style: solid;
+
+  --field: var(--card);
+
+  /* Shadows */
+  --depth-control:
+    inset 0 1px 0 oklch(1 0 0 / 65%),
+    0 2px 6px -3px oklch(0.30 0.04 110 / 18%);
+
+  --depth-press:
+    inset 0 2px 4px oklch(0.30 0.04 110 / 12%);
+
+  --depth-field:
+    inset 0 1px 2px oklch(0.30 0.04 110 / 5%);
+
+  --depth-surface:
+    0 10px 30px -18px oklch(0.30 0.04 110 / 22%),
+    0 2px 8px -5px oklch(0.30 0.04 110 / 10%);
+
+  --depth-overlay:
+    0 22px 60px -24px oklch(0.30 0.04 110 / 28%);
+
+  /* Motion */
+  --surface-filter: none;
+  --press: scale(0.985);
+  --motion: 220ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --backdrop: oklch(0.22 0.025 110 / 35%);
+  --spacing: 0.25rem;
+
+  /* Extended Palette */
+  --olive: oklch(0.39 0.055 112);
+  --olive-soft: oklch(0.88 0.035 115);
+  --sage: oklch(0.82 0.045 115);
+  --sage-pale: oklch(0.95 0.018 112);
+  --blush: oklch(0.91 0.055 48);
+  --blush-pale: oklch(0.97 0.022 52);
+  --ivory: oklch(0.985 0.008 88);
+  --sand: oklch(0.93 0.022 82);
+
+  --focus-ring: 0 0 0 3px oklch(0.53 0.07 112 / 22%);
+  --selection: oklch(0.82 0.045 115 / 45%);
+}
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+[data-theme="dermarin-dark"] {
+  color-scheme: dark;
+
+  --background: oklch(0.19 0.018 110);
+  --foreground: oklch(0.94 0.012 90);
+
+  --card: oklch(0.235 0.02 110);
+  --card-foreground: oklch(0.94 0.012 90);
+
+  --popover: oklch(0.25 0.02 110);
+  --popover-foreground: oklch(0.94 0.012 90);
+
+  --primary: oklch(0.78 0.055 112);
+  --primary-foreground: oklch(0.20 0.025 110);
+
+  --secondary: oklch(0.30 0.025 112);
+  --secondary-foreground: oklch(0.91 0.018 100);
+
+  --muted: oklch(0.27 0.018 110);
+  --muted-foreground: oklch(0.70 0.02 105);
+
+  --accent: oklch(0.34 0.04 65);
+  --accent-foreground: oklch(0.94 0.012 90);
+
+  --destructive: oklch(0.64 0.16 25);
+  --success: oklch(0.70 0.11 145);
+  --warning: oklch(0.78 0.12 75);
+
+  --border: oklch(0.82 0.025 110 / 15%);
+  --input: oklch(0.82 0.025 110 / 20%);
+  --ring: oklch(0.72 0.06 112);
+
+  --brand: oklch(0.78 0.055 112);
+  --brand-foreground: oklch(0.20 0.025 110);
+
+  --field: var(--card);
+
+  --depth-control: 0 2px 8px oklch(0 0 0 / 18%);
+  --depth-press: inset 0 2px 4px oklch(0 0 0 / 20%);
+  --depth-field: inset 0 1px 2px oklch(0 0 0 / 15%);
+  --depth-surface: 0 12px 32px -18px oklch(0 0 0 / 55%);
+  --depth-overlay: 0 24px 60px -20px oklch(0 0 0 / 65%);
+
+  --backdrop: oklch(0.08 0.01 110 / 65%);
+
+  --olive: oklch(0.78 0.055 112);
+  --olive-soft: oklch(0.34 0.035 112);
+  --sage: oklch(0.48 0.035 115);
+  --sage-pale: oklch(0.27 0.02 112);
+  --blush: oklch(0.48 0.045 48);
+  --blush-pale: oklch(0.29 0.025 52);
+  --ivory: oklch(0.19 0.018 110);
+  --sand: oklch(0.29 0.02 82);
+
+  --focus-ring: 0 0 0 3px oklch(0.72 0.06 112 / 28%);
+  --selection: oklch(0.48 0.035 115 / 55%);
+}
+
+/* =========================================
+   BASE STYLES
+========================================= */
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    background: var(--background);
+    font-family: var(--type-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--type-body);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--foreground);
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  ::selection {
+    background: var(--selection);
+    color: var(--foreground);
+  }
+
+  a {
+    color: inherit;
+    text-decoration-color: var(--olive-soft);
+    text-underline-offset: 0.2em;
+  }
+
+  img, svg, video {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* =========================================
+   INPUTS, SELECTS & TEXTAREAS
+========================================= */
+
+@layer base {
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select
+  ) {
+    width: 100%;
+    min-width: 0;
+    color: var(--foreground);
+    background-color: var(--field);
+    border: var(--line-field) var(--line-style) var(--input);
+    border-radius: var(--shape-field);
+    box-shadow: var(--depth-field);
+    transition:
+      border-color var(--motion) var(--motion-ease),
+      box-shadow var(--motion) var(--motion-ease),
+      background-color var(--motion) var(--motion-ease);
+  }
+
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select
+  )::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.8;
+  }
+
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select
+  ):focus {
+    border-color: var(--ring);
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  :where(input:disabled, textarea:disabled, select:disabled) {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+/* =========================================
+   BUTTON STYLES
+========================================= */
+
+@layer utilities {
+  .btn-primary {
+    color: var(--primary-foreground);
+    background-color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: var(--shape-control);
+    box-shadow: var(--depth-control);
+  }
+
+  .btn-secondary {
+    color: var(--secondary-foreground);
+    background-color: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--shape-control);
+  }
+
+  .btn-outline {
+    color: var(--foreground);
+    background-color: transparent;
+    border: 1px solid var(--input);
+    border-radius: var(--shape-control);
+  }
+
+  .btn-ghost {
+    color: var(--foreground);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--shape-control);
+  }
+
+  .font-display {
+    font-family: var(--type-display);
+    font-weight: var(--type-display-weight);
+  }
+
+  .text-brand {
+    color: var(--brand);
+  }
+
+  .bg-brand {
+    background-color: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  .surface-soft {
+    background: var(--sage-pale);
+  }
+
+  .surface-blush {
+    background: var(--blush-pale);
+  }
+
+  .surface-elevated {
+    background: var(--card);
+    border: var(--line) var(--line-style) var(--border);
+    border-radius: var(--shape-surface);
+    box-shadow: var(--depth-surface);
+  }
+
+  .focus-brand:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
