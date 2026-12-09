@@ -42,6 +42,7 @@
    Skin, Scalp & Beauty
 ========================================= */
 
+
 :root,
 [data-theme="dermarin"] {
   color-scheme: light;
@@ -56,11 +57,11 @@
   --popover: oklch(0.997 0.004 88);
   --popover-foreground: oklch(0.285 0.035 112);
 
-  /* Olive Brand */
-  --primary: oklch(0.39 0.055 112);
+  /* Olive Brand - #97AD62 */
+  --primary: #97AD62;
   --primary-foreground: oklch(0.985 0.008 88);
 
-  /* Sage */
+  /* Sage - Unchanged */
   --secondary: oklch(0.925 0.025 115);
   --secondary-foreground: oklch(0.32 0.045 112);
 
@@ -78,12 +79,12 @@
   --warning: oklch(0.72 0.12 75);
 
   /* Borders */
-  --border: oklch(0.39 0.055 112 / 14%);
-  --input: oklch(0.39 0.055 112 / 19%);
-  --ring: oklch(0.53 0.07 112);
+  --border: rgb(151 173 98 / 14%);
+  --input: rgb(151 173 98 / 19%);
+  --ring: #97AD62;
 
   /* Brand */
-  --brand: oklch(0.39 0.055 112);
+  --brand: #97AD62;
   --brand-foreground: oklch(0.985 0.008 88);
 
   /* Typography */
@@ -108,17 +109,17 @@
   /* Shadows */
   --depth-control:
     inset 0 1px 0 oklch(1 0 0 / 65%),
-    0 2px 6px -3px oklch(0.30 0.04 110 / 18%);
+    0 2px 6px -3px rgb(151 173 98 / 18%);
 
   --depth-press:
-    inset 0 2px 4px oklch(0.30 0.04 110 / 12%);
+    inset 0 2px 4px rgb(151 173 98 / 12%);
 
   --depth-field:
-    inset 0 1px 2px oklch(0.30 0.04 110 / 5%);
+    inset 0 1px 2px rgb(151 173 98 / 5%);
 
   --depth-surface:
-    0 10px 30px -18px oklch(0.30 0.04 110 / 22%),
-    0 2px 8px -5px oklch(0.30 0.04 110 / 10%);
+    0 10px 30px -18px rgb(151 173 98 / 22%),
+    0 2px 8px -5px rgb(151 173 98 / 10%);
 
   --depth-overlay:
     0 22px 60px -24px oklch(0.30 0.04 110 / 28%);
@@ -132,7 +133,7 @@
   --spacing: 0.25rem;
 
   /* Extended Palette */
-  --olive: oklch(0.39 0.055 112);
+  --olive: #97AD62;
   --olive-soft: oklch(0.88 0.035 115);
   --sage: oklch(0.82 0.045 115);
   --sage-pale: oklch(0.95 0.018 112);
@@ -141,7 +142,7 @@
   --ivory: oklch(0.985 0.008 88);
   --sand: oklch(0.93 0.022 82);
 
-  --focus-ring: 0 0 0 3px oklch(0.53 0.07 112 / 22%);
+  --focus-ring: 0 0 0 3px rgb(151 173 98 / 22%);
   --selection: oklch(0.82 0.045 115 / 45%);
 }
 
@@ -161,7 +162,7 @@
   --popover: oklch(0.25 0.02 110);
   --popover-foreground: oklch(0.94 0.012 90);
 
-  --primary: oklch(0.78 0.055 112);
+  --primary: #97AD62;
   --primary-foreground: oklch(0.20 0.025 110);
 
   --secondary: oklch(0.30 0.025 112);
@@ -177,11 +178,11 @@
   --success: oklch(0.70 0.11 145);
   --warning: oklch(0.78 0.12 75);
 
-  --border: oklch(0.82 0.025 110 / 15%);
-  --input: oklch(0.82 0.025 110 / 20%);
-  --ring: oklch(0.72 0.06 112);
+  --border: rgb(151 173 98 / 15%);
+  --input: rgb(151 173 98 / 20%);
+  --ring: #97AD62;
 
-  --brand: oklch(0.78 0.055 112);
+  --brand: #97AD62;
   --brand-foreground: oklch(0.20 0.025 110);
 
   --field: var(--card);
@@ -194,7 +195,7 @@
 
   --backdrop: oklch(0.08 0.01 110 / 65%);
 
-  --olive: oklch(0.78 0.055 112);
+  --olive: #97AD62;
   --olive-soft: oklch(0.34 0.035 112);
   --sage: oklch(0.48 0.035 115);
   --sage-pale: oklch(0.27 0.02 112);
@@ -203,7 +204,7 @@
   --ivory: oklch(0.19 0.018 110);
   --sand: oklch(0.29 0.02 82);
 
-  --focus-ring: 0 0 0 3px oklch(0.72 0.06 112 / 28%);
+  --focus-ring: 0 0 0 3px rgb(151 173 98 / 28%);
   --selection: oklch(0.48 0.035 115 / 55%);
 }
 

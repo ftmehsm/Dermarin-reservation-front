@@ -1,20 +1,23 @@
-import { BrowserRouter, Route, Routes } from "react-router"
-import HomePage from "@/app/page"
-import BookingPage from "@/app/booking/page"
-import ContactPage from "@/app/contact/page"
-import DoctorsPage from "@/app/doctors/page"
-import ServicesPage from "@/app/services/page"
+import { BrowserRouter, Routes, Route } from "react-router";
+import MainLayout from "./components/layout/MainLayout";
+import HomePage from "./pages/HomePage";
+import { ServicesPage } from "./components/sites/clinic-site/services";
+import { DoctorsPage } from "./components/sites/clinic-site/doctors";
+import { ContactPage } from "./components/sites/clinic-site/contact";
+import { BookingPage } from "./components/sites/clinic-site/booking";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/doctors" element={<DoctorsPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/booking" element={<BookingPage />} />
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/doctors" element={<DoctorsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/booking" element={<BookingPage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
