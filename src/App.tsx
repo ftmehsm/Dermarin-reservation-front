@@ -4,7 +4,7 @@ import HomePage from "./pages/HomePage";
 import { ServicesPage } from "./components/sites/clinic-site/services";
 import { DoctorsPage } from "./components/sites/clinic-site/doctors";
 import { ContactPage } from "./components/sites/clinic-site/contact";
-import { BookingPage } from "./components/sites/clinic-site/booking";
+import { BookingPage } from "./pages/Booking";
 
 export default function App() {
   return (
@@ -15,7 +15,7 @@ export default function App() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/doctors" element={<DoctorsPage />} />
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/booking" element={<BookingPage />} />
+          <Route path="/booking" element={<BookingPage onSubmitBooking={() => Promise.resolve({ trackingCode: "" })} />} />
         </Route>
       </Routes>
     </BrowserRouter>
