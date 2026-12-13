@@ -9,9 +9,9 @@ import { Stepper } from "@/components/ui/stepper";
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 
-import { DOCTORS } from "@/components/sites/clinic-site/shell";
+import { SPECIALISTS } from "@/components/specialists/specialists-data";
 
-import {
+import {  
   BOOKING_STEPS,
   INITIAL_BOOKING_DATA,
   type BookingFormData,
@@ -51,7 +51,7 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
     (item) => item.id === booking.serviceId,
   );
 
-  const selectedDoctor = DOCTORS.find((item) => item.id === booking.doctorId);
+  const selectedDoctor = SPECIALISTS.find((item) => item.id === booking.doctorId);
 
   useEffect(() => {
     //go to the top of the page

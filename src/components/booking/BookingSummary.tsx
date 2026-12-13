@@ -1,7 +1,7 @@
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 import { faNumber } from "@/lib/utils";
-import { DOCTORS } from "@/components/sites/clinic-site/shell";
+import { SPECIALISTS } from "@/components/specialists/specialists-data";
 import { SERVICES } from "@/components/services/services-data";
 import type { BookingFormData } from "./booking-data";
 
@@ -13,7 +13,7 @@ type Props = {
 export function BookingSummary({ booking, currentStep }: Props) {
   const service = SERVICES.find((item) => item.id === booking.serviceId);
 
-  const doctor = DOCTORS.find((item) => item.id === booking.doctorId);
+  const doctor = SPECIALISTS.find((item) => item.id === booking.doctorId);
 
   const rows = [
     {

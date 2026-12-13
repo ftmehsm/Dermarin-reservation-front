@@ -7,13 +7,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 
-const navItems = [
-  { title: "صفحه اصلی", href: "/" },
-  { title: "خدمات ما", href: "/services" },
-  { title: "درباره درمارین", href: "/about" },
-  { title: "متخصصان", href: "/specialists" },
-  { title: "تماس با ما", href: "/contact" },
-];
+import { NAV } from "@/config/navigation";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,7 +35,7 @@ export default function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 lg:flex">
-          {navItems.map((item) => (
+          {NAV.map((item) => (
             <NavLink
               key={item.href}
               to={item.href}
@@ -54,7 +48,7 @@ export default function Header() {
                 }`
               }
             >
-              {item.title}
+              {item.label}
             </NavLink>
           ))}
         </nav>
@@ -86,7 +80,7 @@ export default function Header() {
       {mobileOpen && (
         <div className="border-t border-border bg-background px-6 py-5 lg:hidden">
           <nav className="flex flex-col gap-1">
-            {navItems.map((item) => (
+              {NAV.map((item) => (
               <NavLink
                 key={item.href}
                 to={item.href}
@@ -100,7 +94,7 @@ export default function Header() {
                   }`
                 }
               >
-                {item.title}
+                {item.label}
               </NavLink>
             ))}
 

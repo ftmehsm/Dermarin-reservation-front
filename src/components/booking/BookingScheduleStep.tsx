@@ -2,7 +2,8 @@
 import { SlotPicker, type SlotValue } from "@/components/calendar/slot-picker";
 import { JALALI_WEEKDAYS, jalaliWeekday } from "@/lib/jalali";
 import { BOOKING_HOURS } from "./booking-data";
-import { DOCTORS, Photo } from "@/components/sites/clinic-site/shell";
+import { SPECIALISTS } from "@/components/specialists/specialists-data";
+import { Photo } from "@/components/shared/Photo";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -20,7 +21,9 @@ export function BookingScheduleStep({
   onSlotChange,
   busy,
 }: Props) {
-  const selectedDoctor = DOCTORS.find((item) => item.id === doctor);
+  const selectedDoctor = SPECIALISTS.find(
+    (item) => item.id === doctor
+  );
 
   return (
     <div className="space-y-8">
@@ -29,42 +32,58 @@ export function BookingScheduleStep({
           انتخاب پزشک یا متخصص
         </legend>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          {DOCTORS.map((item) => {
-            const selected = doctor === item.id;
+        {SPECIALISTS.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {SPECIALISTS.map((item) => {
+              const selected = doctor === item.id;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => {
-                  onDoctorChange(item.id);
-                  onSlotChange(null);
-                }}
-                className={cn(
-                  "flex items-center gap-3 rounded-2xl border p-4 text-start transition-all",
-                  selected
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border hover:border-primary/40 hover:bg-secondary/40"
-                )}
-              >
-                <span className="size-12 shrink-0 overflow-hidden rounded-full bg-secondary">
-                  <Photo name={item.photo} alt={item.name} />
-                </span>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    onDoctorChange(item.id);
+                    onSlotChange(null);
+                  }}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl border p-4 text-start transition-all",
+                    selected
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
+                      : "border-border hover:border-primary/40 hover:bg-secondary/40"
+                  )}
+                >
+                  <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
+                    {item.photo ? (
+                      <Photo
+                        name={item.photo}
+                        alt={item.name}
+                      />
+                    ) : (
+                      <span className="text-sm font-bold text-muted-foreground">
+                        {item.name.slice(0, 1)}
+                      </span>
+                    )}
+                  </span>
 
-                <span>
-                  <span className="block font-semibold">
-                    {item.name}
+                  <span className="min-w-0">
+                    <span className="block font-semibold">
+                      {item.name}
+                    </span>
+
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {item.days?.join("، ") || "روزهای حضور مشخص نشده"}
+                    </span>
                   </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {item.days.join("، ")}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">
+            اطلاعات پزشکان و متخصصان هنوز ثبت نشده است.
+          </p>
+        )}
       </fieldset>
 
       <div>
@@ -80,10 +99,11 @@ export function BookingScheduleStep({
             duration={45}
             hours={BOOKING_HOURS}
             closedReason={(date) => {
-              const weekday = JALALI_WEEKDAYS[jalaliWeekday(date)];
+              const weekday =
+                JALALI_WEEKDAYS[jalaliWeekday(date)];
 
               return weekday !== "جمعه" &&
-                !selectedDoctor.days.includes(weekday)
+                !selectedDoctor.days?.includes(weekday)
                 ? `${selectedDoctor.name} روزهای ${weekday} در کلینیک حضور ندارند.`
                 : null;
             }}
