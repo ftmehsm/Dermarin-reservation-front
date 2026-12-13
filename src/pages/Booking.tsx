@@ -22,7 +22,7 @@ import { BookingScheduleStep } from "@/components/booking/BookingScheduleStep";
 import { BookingDetailsStep } from "@/components/booking/BookingDetailsStep";
 import { BookingSummary } from "@/components/booking/BookingSummary";
 import { BookingSuccess } from "@/components/booking/BookingSuccess";
-import { SERVICES } from "@/components/services/const/services-data";
+import { SERVICES } from "@/components/services/services-data";
 import { useSearchParams } from "react-router";
 
 type BookingResponse = {
@@ -37,7 +37,7 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
   const [step, setStep] = useState(0);
   const [searchParams] = useSearchParams();
 
-  const [booking, setBooking] =useState<BookingFormData>(() => ({
+  const [booking, setBooking] = useState<BookingFormData>(() => ({
     ...INITIAL_BOOKING_DATA,
     serviceId: searchParams.get("service") ?? "",
   }));

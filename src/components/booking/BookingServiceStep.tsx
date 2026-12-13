@@ -1,7 +1,6 @@
-
 import { RadioGroup } from "@/components/ui/radio-group";
 import { fa, faNumber } from "@/lib/utils";
-import { SERVICES } from "@/components/services/const/services-data";
+import { SERVICES } from "@/components/services/services-data";
 
 type Props = {
   value: string;

@@ -3,7 +3,7 @@ import MainLayout from "./components/layout/MainLayout";
 import HomePage from "./pages/HomePage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { DoctorsPage } from "./components/sites/clinic-site/doctors";
-import { ContactPage } from "./components/sites/clinic-site/contact";
+import { ContactPage } from "./components/contact/ContactPage";
 import { BookingPage } from "./pages/Booking";
 
 export default function App() {

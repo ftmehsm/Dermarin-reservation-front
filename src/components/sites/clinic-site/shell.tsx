@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -13,13 +12,13 @@ import {
   Leaf,
   Heart,
   Flower2,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { SERVICES } from "@/components/services/const/services-data";
+import { SERVICES } from "@/components/services/services-data";
 
 const BaseContext = React.createContext("");
 
@@ -34,20 +33,15 @@ export function SiteBase({
   base: string;
   children: React.ReactNode;
 }) {
-  return (
-    <BaseContext.Provider value={base}>
-      {children}
-    </BaseContext.Provider>
-  );
+  return <BaseContext.Provider value={base}>{children}</BaseContext.Provider>;
 }
 
 export function useHref() {
   const base = React.useContext(BaseContext);
 
   return React.useCallback(
-    (to: string) =>
-      to === "/" ? base || "/" : `${base}${to}`,
-    [base]
+    (to: string) => (to === "/" ? base || "/" : `${base}${to}`),
+    [base],
   );
 }
 
@@ -92,8 +86,6 @@ export const NAV = [
 /* -------------------------------------------------------
    Services
 ------------------------------------------------------- */
-
-
 
 /* -------------------------------------------------------
    Specialists
@@ -163,9 +155,7 @@ function Logo() {
       </span>
 
       <span className="leading-tight">
-        <span className="block text-lg font-black tracking-tight">
-          درمارین
-        </span>
+        <span className="block text-lg font-black tracking-tight">درمارین</span>
         <span className="mt-1 block text-[10px] tracking-wide text-muted-foreground">
           مراقبت تخصصی پوست و مو
         </span>
@@ -189,10 +179,7 @@ export function Shell({
   const [open, setOpen] = React.useState(false);
 
   return (
-    <div
-      dir="rtl"
-      className="min-h-dvh bg-background text-foreground"
-    >
+    <div dir="rtl" className="min-h-dvh bg-background text-foreground">
       {/* Top Info Bar */}
 
       <div className="border-b border-border bg-card/60 text-xs text-muted-foreground">
@@ -228,14 +215,12 @@ export function Shell({
               <li key={item.href}>
                 <Link
                   to={href(item.href)}
-                  aria-current={
-                    active === item.href ? "page" : undefined
-                  }
+                  aria-current={active === item.href ? "page" : undefined}
                   className={cn(
                     "relative rounded-full px-4 py-2 text-sm transition-colors hover:text-primary",
                     active === item.href
                       ? "font-bold text-primary"
-                      : "text-muted-foreground"
+                      : "text-muted-foreground",
                   )}
                 >
                   {item.label}
@@ -271,30 +256,24 @@ export function Shell({
 
       {/* Mobile Navigation */}
 
-      <Sheet
-        open={open}
-        onOpenChange={setOpen}
-        title={<Logo />}
-      >
+      <Sheet open={open} onOpenChange={setOpen} title={<Logo />}>
         <ul className="flex flex-col gap-1 p-2">
-          {[...NAV, { href: "/booking", label: "رزرو نوبت" }].map(
-            (item) => (
-              <li key={item.href}>
-                <Link
-                  to={href(item.href)}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "block rounded-xl px-4 py-3 text-sm transition-colors hover:bg-secondary",
-                    active === item.href
-                      ? "bg-secondary font-bold text-primary"
-                      : "text-foreground"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            )
-          )}
+          {[...NAV, { href: "/booking", label: "رزرو نوبت" }].map((item) => (
+            <li key={item.href}>
+              <Link
+                to={href(item.href)}
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "block rounded-xl px-4 py-3 text-sm transition-colors hover:bg-secondary",
+                  active === item.href
+                    ? "bg-secondary font-bold text-primary"
+                    : "text-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </Sheet>
 
@@ -310,8 +289,8 @@ export function Shell({
             <Logo />
 
             <p className="max-w-sm text-sm leading-8 text-muted-foreground">
-              در درمارین، مراقبت از پوست با شناخت نیازهای آن آغاز می‌شود.
-              ما به زیبایی طبیعی، مراقبت آگاهانه و تجربه‌ای آرام اهمیت می‌دهیم.
+              در درمارین، مراقبت از پوست با شناخت نیازهای آن آغاز می‌شود. ما به
+              زیبایی طبیعی، مراقبت آگاهانه و تجربه‌ای آرام اهمیت می‌دهیم.
             </p>
 
             <a
@@ -321,7 +300,7 @@ export function Shell({
               aria-label="اینستاگرام درمارین"
               className="inline-flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             >
-             <svg
+              <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -373,7 +352,7 @@ export function Shell({
                   >
                     {item.label}
                   </Link>
-                )
+                ),
               )}
             </div>
           </div>
@@ -386,6 +365,5 @@ export function Shell({
     </div>
   );
 }
-
 
 export const INSURANCES = [];

@@ -1,9 +1,8 @@
-
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 import { faNumber } from "@/lib/utils";
 import { DOCTORS } from "@/components/sites/clinic-site/shell";
-import { SERVICES } from "@/components/services/const/services-data";
+import { SERVICES } from "@/components/services/services-data";
 import type { BookingFormData } from "./booking-data";
 
 type Props = {
@@ -12,13 +11,9 @@ type Props = {
 };
 
 export function BookingSummary({ booking, currentStep }: Props) {
-  const service = SERVICES.find(
-    (item) => item.id === booking.serviceId
-  );
+  const service = SERVICES.find((item) => item.id === booking.serviceId);
 
-  const doctor = DOCTORS.find(
-    (item) => item.id === booking.doctorId
-  );
+  const doctor = DOCTORS.find((item) => item.id === booking.doctorId);
 
   const rows = [
     {
@@ -27,7 +22,7 @@ export function BookingSummary({ booking, currentStep }: Props) {
     },
     {
       label: "متخصص",
-      value: currentStep >= 1 ? doctor?.name ?? "انتخاب نشده" : "—",
+      value: currentStep >= 1 ? (doctor?.name ?? "انتخاب نشده") : "—",
     },
     {
       label: "روز مراجعه",
@@ -37,9 +32,7 @@ export function BookingSummary({ booking, currentStep }: Props) {
     },
     {
       label: "ساعت مراجعه",
-      value: booking.slot
-        ? formatTime(booking.slot.start)
-        : "—",
+      value: booking.slot ? formatTime(booking.slot.start) : "—",
     },
   ];
 
@@ -53,30 +46,23 @@ export function BookingSummary({ booking, currentStep }: Props) {
             key={row.label}
             className="flex items-start justify-between gap-4 border-b border-dashed border-border pb-3 text-sm"
           >
-            <dt className="shrink-0 text-muted-foreground">
-              {row.label}
-            </dt>
-            <dd className="text-end font-medium">
-              {row.value}
-            </dd>
+            <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
+            <dd className="text-end font-medium">{row.value}</dd>
           </div>
         ))}
       </dl>
 
       <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">
-          هزینه تقریبی
-        </span>
+        <span className="text-sm text-muted-foreground">هزینه تقریبی</span>
 
         <span className="font-bold">
-          {service
-            ? `از ${faNumber(service.from)} تومان`
-            : "—"}
+          {service ? `از ${faNumber(service.from)} تومان` : "—"}
         </span>
       </div>
 
       <p className="mt-5 rounded-2xl bg-secondary/60 p-4 text-xs leading-7 text-muted-foreground">
-        مبلغ نهایی خدمات پس از بررسی نیاز پوست و انتخاب روش مناسب در کلینیک مشخص می‌شود.
+        مبلغ نهایی خدمات پس از بررسی نیاز پوست و انتخاب روش مناسب در کلینیک مشخص
+        می‌شود.
       </p>
     </aside>
   );

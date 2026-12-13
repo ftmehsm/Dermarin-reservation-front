@@ -2,9 +2,9 @@ import { Sparkles } from "lucide-react";
 
 import { Reveal } from "@/components/animations/reveal";
 
-import { SERVICES } from "../components/services/const/services-data";
-import { ServiceCard } from "../components/services/components/ServiceCard";
-import { ServicesInfo } from "../components/services/components/ServicesInfo";
+import { SERVICES } from "../components/services/services-data";
+import { ServiceCard } from "@/components/services/ServiceCard";
+import { ServicesInfo } from "@/components/services/ServicesInfo";
 
 export function ServicesPage() {
   return (
