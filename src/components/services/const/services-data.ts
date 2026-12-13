@@ -1,0 +1,73 @@
+
+import {
+    Sparkles,
+    Droplets,
+    ScanFace,
+    Leaf,
+    Heart,
+    Flower2,
+  } from "lucide-react";
+  
+  export const SERVICES = [
+    {
+      id: "facial",
+      icon: Sparkles,
+      name: "فیشیال و پاکسازی پوست",
+      category: "پاکسازی و مراقبت",
+      desc: "پاکسازی اصولی پوست، کمک به حذف آلودگی‌های سطحی و افزایش شادابی و طراوت پوست.",
+      from: 0,
+      to: 0,
+      min: 60,
+    },
+    {
+      id: "acne",
+      icon: ScanFace,
+      name: "مراقبت پوست مستعد آکنه",
+      category: "مراقبت تخصصی",
+      desc: "مراقبت متناسب با شرایط پوست‌های چرب و مستعد جوش، با توجه به نیازهای هر فرد.",
+      from: 0,
+      to: 0,
+      min: 60,
+    },
+    {
+      id: "hydration",
+      icon: Droplets,
+      name: "آبرسانی و احیای پوست",
+      category: "آبرسانی",
+      desc: "کمک به حفظ رطوبت پوست و بهبود حس لطافت و شادابی با روش‌های مراقبتی.",
+      from: 0,
+      to: 0,
+      min: 45,
+    },
+    {
+      id: "rejuvenation",
+      icon: Flower2,
+      name: "جوانسازی و مراقبت پوست",
+      category: "جوانسازی",
+      desc: "خدمات مراقبتی با هدف کمک به حفظ شادابی و بهبود ظاهر پوست، متناسب با شرایط آن.",
+      from: 0,
+      to: 0,
+      min: 60,
+    },
+    {
+      id: "haircare",
+      icon: Leaf,
+      name: "مراقبت پوست سر و مو",
+      category: "مراقبت مو",
+      desc: "بررسی نیازهای پوست سر و مو و انتخاب روش مراقبتی متناسب با شرایط آن‌ها.",
+      from: 0,
+      to: 0,
+      min: 45,
+    },
+    {
+      id: "consultation",
+      icon: Heart,
+      name: "مشاوره و آنالیز پوست",
+      category: "مشاوره",
+      desc: "بررسی شرایط پوست و کمک به انتخاب خدمات و روتین مراقبتی متناسب با نیاز آن.",
+      from: 0,
+      to: 0,
+      min: 30,
+    },
+  ] as const;
+  

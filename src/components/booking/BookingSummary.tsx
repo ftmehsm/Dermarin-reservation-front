@@ -2,7 +2,8 @@
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 import { faNumber } from "@/lib/utils";
-import { SERVICES, DOCTORS } from "@/components/sites/clinic-site/shell";
+import { DOCTORS } from "@/components/sites/clinic-site/shell";
+import { SERVICES } from "@/components/services/const/services-data";
 import type { BookingFormData } from "./booking-data";
 
 type Props = {

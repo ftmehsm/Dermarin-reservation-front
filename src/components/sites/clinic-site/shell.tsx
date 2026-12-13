@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { SERVICES } from "@/components/services/const/services-data";
 
 const BaseContext = React.createContext("");
 
@@ -92,62 +93,7 @@ export const NAV = [
    Services
 ------------------------------------------------------- */
 
-export const SERVICES = [
-  {
-    id: "facial",
-    icon: Sparkles,
-    name: "فیشیال و پاکسازی پوست",
-    desc: "پاکسازی اصولی پوست، حذف آلودگی‌ها و کمک به شادابی و طراوت پوست.",
-    from: 0,
-    to: 0,
-    min: 60,
-  },
-  {
-    id: "acne",
-    icon: ScanFace,
-    name: "مراقبت پوست مستعد آکنه",
-    desc: "مراقبت تخصصی و متناسب با شرایط پوست‌های چرب و مستعد جوش.",
-    from: 0,
-    to: 0,
-    min: 60,
-  },
-  {
-    id: "hydration",
-    icon: Droplets,
-    name: "آبرسانی و احیای پوست",
-    desc: "کمک به حفظ رطوبت، لطافت و شادابی پوست با روش‌های مراقبتی.",
-    from: 0,
-    to: 0,
-    min: 45,
-  },
-  {
-    id: "rejuvenation",
-    icon: Flower2,
-    name: "جوانسازی و مراقبت پوست",
-    desc: "مراقبت با هدف بهبود ظاهر پوست و کمک به حفظ شادابی و طراوت آن.",
-    from: 0,
-    to: 0,
-    min: 60,
-  },
-  {
-    id: "haircare",
-    icon: Leaf,
-    name: "مراقبت پوست سر و مو",
-    desc: "بررسی و مراقبت از پوست سر و مو متناسب با نیازهای فردی.",
-    from: 0,
-    to: 0,
-    min: 45,
-  },
-  {
-    id: "consultation",
-    icon: Heart,
-    name: "مشاوره و آنالیز پوست",
-    desc: "بررسی شرایط پوست و انتخاب روتین و خدمات مراقبتی متناسب با آن.",
-    from: 0,
-    to: 0,
-    min: 30,
-  },
-];
+
 
 /* -------------------------------------------------------
    Specialists

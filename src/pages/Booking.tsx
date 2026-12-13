@@ -9,7 +9,7 @@ import { Stepper } from "@/components/ui/stepper";
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 
-import { SERVICES, DOCTORS } from "@/components/sites/clinic-site/shell";
+import { DOCTORS } from "@/components/sites/clinic-site/shell";
 
 import {
   BOOKING_STEPS,
@@ -22,6 +22,8 @@ import { BookingScheduleStep } from "@/components/booking/BookingScheduleStep";
 import { BookingDetailsStep } from "@/components/booking/BookingDetailsStep";
 import { BookingSummary } from "@/components/booking/BookingSummary";
 import { BookingSuccess } from "@/components/booking/BookingSuccess";
+import { SERVICES } from "@/components/services/const/services-data";
+import { useSearchParams } from "react-router";
 
 type BookingResponse = {
   trackingCode: string;
@@ -33,10 +35,12 @@ type BookingPageProps = {
 
 export function BookingPage({ onSubmitBooking }: BookingPageProps) {
   const [step, setStep] = useState(0);
+  const [searchParams] = useSearchParams();
 
-  const [booking, setBooking] =
-    useState<BookingFormData>(INITIAL_BOOKING_DATA);
-
+  const [booking, setBooking] =useState<BookingFormData>(() => ({
+    ...INITIAL_BOOKING_DATA,
+    serviceId: searchParams.get("service") ?? "",
+  }));
   const [phoneOk, setPhoneOk] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
