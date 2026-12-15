@@ -17,7 +17,6 @@ export function BookingDetailsStep({
   name,
   phone,
   note,
-  phoneOk,
   onNameChange,
   onPhoneChange,
   onNoteChange,

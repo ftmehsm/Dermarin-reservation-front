@@ -3,7 +3,7 @@ import { Clock, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 
 import { cn, fa, faNumber } from "@/lib/utils";
-import type { SERVICES } from "../const/services-data";
+import type { SERVICES } from "./services-data";
 
 type Service = (typeof SERVICES)[number];
 
@@ -12,7 +12,7 @@ type Props = {
   index: number;
 };
 
-export function ServiceCard({ service, index }: Props) {
+export function ServiceCard({ service }: Props) {
   const Icon = service.icon;
 
   const hasPrice = service.from > 0;

@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
-async function submitContactMessage(data: {
+async function submitContactMessage(_data: {
   name: string;
   phone: string;
   message: string;
