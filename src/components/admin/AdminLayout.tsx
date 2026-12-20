@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
   Activity,
@@ -16,10 +16,12 @@ import {
   Users,
   WalletCards,
   X,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sidebar, SidebarGroup } from "@/components/ui/sidebar";
 import { useAdminState } from "@/features/admin/shared/use-admin-state";
+import { checkSession, getCurrentUser, login, logout } from "@/lib/api";
 
 const workflow = [
   { label: "نمای روز", href: "/admin", icon: LayoutDashboard, end: true },
@@ -126,10 +128,10 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         <div className="space-y-3">
           <div className="rounded-xl bg-[#f2f3ed] p-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#596445]">
-              <Activity size={14} /> نسخه نمایشی
+              <Activity size={14} /> اتصال پنل
             </div>
             <p className="mt-1 text-[11px] leading-5 text-[#777a6d]">
-              اطلاعات ساختگی در این مرورگر ذخیره می‌شوند.
+              داده‌ها از پایگاه داده کلینیک دریافت می‌شوند.
             </p>
           </div>
           <Link
@@ -164,8 +166,19 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [user,setUser]=useState(getCurrentUser());
+  const [checking,setChecking]=useState(true);
+  const [username,setUsername]=useState("");
+  const [password,setPassword]=useState("");
+  const [authError,setAuthError]=useState("");
+  const [apiError,setApiError]=useState("");
+  const [submitting,setSubmitting]=useState(false);
   const location = useLocation();
   const state = useAdminState();
+  useEffect(()=>{checkSession().then(setUser).catch(()=>setUser(null)).finally(()=>setChecking(false));const sync=()=>setUser(getCurrentUser());const showError=(event:Event)=>{setApiError((event as CustomEvent<string>).detail);window.setTimeout(()=>setApiError(""),5000)};window.addEventListener("dermarin-auth-change",sync);window.addEventListener("dermarin-admin-error",showError);return()=>{window.removeEventListener("dermarin-auth-change",sync);window.removeEventListener("dermarin-admin-error",showError)}},[]);
+  async function submitLogin(event:FormEvent){event.preventDefault();setSubmitting(true);setAuthError("");try{setUser(await login(username,password))}catch(e){setAuthError(e instanceof Error?e.message:"ورود انجام نشد.")}finally{setSubmitting(false)}}
+  if(checking)return <div dir="rtl" className="grid min-h-screen place-items-center text-muted-foreground">در حال بررسی نشست…</div>;
+  if(!user)return <div dir="rtl" className="grid min-h-screen place-items-center bg-[#f7f8f4] p-4"><form onSubmit={submitLogin} className="w-full max-w-md space-y-4 rounded-3xl border bg-white p-7 shadow-sm"><h1 className="text-2xl font-black">ورود به پنل درمارین</h1><p className="text-sm text-muted-foreground">نام کاربری و گذرواژه مدیر یا پذیرش را وارد کنید.</p><label className="block text-sm">نام کاربری<input required autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} className="mt-2 h-11 w-full rounded-xl border px-3" /></label><label className="block text-sm">گذرواژه<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 h-11 w-full rounded-xl border px-3" /></label>{authError&&<p role="alert" className="text-sm text-destructive">{authError}</p>}<button disabled={submitting} className="h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground">{submitting?"در حال ورود…":"ورود"}</button></form></div>;
   const page =
     allItems.find((item) =>
       item.href === "/admin"
@@ -243,12 +256,14 @@ export default function AdminLayout() {
             </Link>
             <span
               className="flex size-9 items-center justify-center rounded-full bg-[#dfe5d0] text-sm font-bold text-[#4f5b3e]"
-              title="حساب مدیر دمو"
+              title={user.username}
             >
-              م
+              {user.username.slice(0,1)}
             </span>
+            <button type="button" title="خروج" aria-label="خروج" onClick={()=>void logout().then(()=>setUser(null)).catch((error)=>setApiError(error instanceof Error?error.message:"خروج انجام نشد."))} className="grid size-9 place-items-center rounded-full border bg-white text-muted-foreground"><LogOut size={16}/></button>
           </div>
         </header>
+        {apiError&&<div role="alert" className="fixed left-4 top-[84px] z-50 max-w-md rounded-xl border border-destructive/30 bg-white p-4 text-sm text-destructive shadow-lg">{apiError}</div>}
         <main className="p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>

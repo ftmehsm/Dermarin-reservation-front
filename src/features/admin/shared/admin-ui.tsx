@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Activity } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { AppointmentStatus } from "@/types/admin";
@@ -10,6 +9,7 @@ export const statusLabels: Record<AppointmentStatus, string> = {
   completed: "انجام‌شده",
   cancelled: "لغوشده",
   no_show: "عدم مراجعه",
+  expired: "منقضی‌شده",
 };
 export const categoryLabels = { skin: "پوست", scalp: "پوست سر و مو", podology: "مراقبت پا" };
 export const money = (value: number) => `${new Intl.NumberFormat("fa-IR").format(value)} تومان`;
@@ -21,10 +21,6 @@ export function PageHeading({ title, description, action }: { title: string; des
     <div><h2 className="text-[1.65rem] font-bold tracking-tight">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p></div>
     {action}
   </header>;
-}
-
-export function DemoNotice({ children = "داده‌های این پنل آزمایشی هستند" }: { children?: ReactNode }) {
-  return <span className="inline-flex items-center gap-2 rounded-full bg-[#f3f0e5] px-3 py-1.5 text-xs font-medium text-[#686b4d]"><Activity size={14} />{children}</span>;
 }
 
 export function Surface({ children, className = "" }: { children: ReactNode; className?: string }) {

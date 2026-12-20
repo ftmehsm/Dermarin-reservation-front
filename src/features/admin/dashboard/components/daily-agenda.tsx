@@ -1,9 +1,9 @@
 import { ArrowLeft, CalendarPlus } from "lucide-react";
 import { Link } from "react-router";
-import type { AdminMockState, Appointment } from "@/types/admin";
+import type { AdminState, Appointment } from "@/types/admin";
 import { customerName, Empty, StatusBadge } from "@/features/admin/shared/admin-ui";
 
-export function DailyAgenda({ state, onEdit }: { state: AdminMockState; onEdit: (appointment: Appointment) => void }) {
+export function DailyAgenda({ state, onEdit }: { state: AdminState; onEdit: (appointment: Appointment) => void }) {
   const today = new Date();
   const entries = state.appointments.filter((item) => new Date(item.startAt).toDateString() === today.toDateString()).sort((a, b) => a.startAt.localeCompare(b.startAt));
   return <section className="rounded-2xl border border-[#e6e8df] bg-white p-5 sm:p-6">
@@ -20,3 +20,4 @@ export function DailyAgenda({ state, onEdit }: { state: AdminMockState; onEdit: 
     })}</div> : <Empty title="امروز نوبتی ندارید" description="برای شروع روز، یک نوبت جدید ثبت کنید." action={<Link className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground" to="/admin/appointments"><CalendarPlus size={16} /> ثبت نوبت</Link>} />}
   </section>;
 }
+

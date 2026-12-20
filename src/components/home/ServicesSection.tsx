@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
-import { HOME_SERVICES } from "./home-data";
+import { usePublicCatalog, serviceIcon } from "@/lib/public-catalog";
 
 export default function ServicesSection() {
+  const { services, loading, error } = usePublicCatalog();
   return (
     <section className="mx-auto max-w-7xl px-6 py-20">
 
@@ -32,13 +33,13 @@ export default function ServicesSection() {
       </div>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {HOME_SERVICES.map((service) => {
-          const Icon = service.icon;
+        {loading ? <p className="text-sm text-muted-foreground">در حال دریافت خدمات…</p> : error ? <p role="alert" className="text-sm text-destructive">{error}</p> : services.slice(0,6).map((service,index) => {
+          const Icon = serviceIcon(service.category,index);
 
           return (
             <Link
               key={service.id}
-              to={service.href}
+              to={`/booking?service=${service.id}`}
               className="group rounded-3xl border border-border bg-card p-7 transition duration-300 hover:-translate-y-1 hover:border-[var(--olive)]/40 hover:shadow-xl"
             >
               <div className="flex items-center justify-between">
@@ -47,12 +48,12 @@ export default function ServicesSection() {
                 </div>
 
                 <span className="rounded-full bg-[var(--blush-pale)] px-3 py-1 text-xs text-[var(--accent-foreground)]">
-                  {service.label}
+                  {service.category === "skin" ? "پوست" : service.category === "scalp" ? "پوست سر و مو" : "پودولوژی"}
                 </span>
               </div>
 
               <h3 className="mt-6 text-lg font-bold">
-                {service.title}
+                {service.name}
               </h3>
 
               <p className="mt-3 min-h-14 text-sm leading-8 text-muted-foreground">

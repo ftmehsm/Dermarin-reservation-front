@@ -1,26 +1,16 @@
 
 import { Link } from "react-router";
-import {
-  ArrowLeft,
-  ArrowUpLeft,
-  Clock3,
-  MapPin,
-  Phone,
-  Sparkles,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowUpLeft, MapPin, Phone, Sparkles } from "lucide-react";
 
 import { FOOTER_NAV } from "@/config/navigation";
-import { CONTACT_INFO } from "@/components/contact/contact-data";
-
-const FOOTER_SERVICES = [
-  { label: "فیشیال و پاکسازی پوست", href: "/services" },
-  { label: "مراقبت از پوست مستعد آکنه", href: "/services" },
-  { label: "آبرسانی و احیای پوست", href: "/services" },
-  { label: "جوانسازی و مراقبت تخصصی", href: "/services" },
-  { label: "مراقبت از مو و پوست سر", href: "/services" },
-];
+import { apiRequest } from "@/lib/api";
+import { usePublicCatalog } from "@/lib/public-catalog";
 
 export default function Footer() {
+  const { services } = usePublicCatalog();
+  const [clinic, setClinic] = useState<{address?:string;phone?:string}>({});
+  useEffect(() => { let active = true; apiRequest<{address?:string;phone?:string}>("/public/clinic").then((value) => { if (active) setClinic(value); }).catch(() => undefined); return () => { active = false; }; }, []);
   const quickLinks = FOOTER_NAV.filter(
     (item) => item.href !== "/booking"
   );
@@ -65,35 +55,6 @@ export default function Footer() {
               زیبایی طبیعی با شناخت نیازهای منحصربه‌فرد هر فرد آغاز می‌شود.
             </p>
 
-            {CONTACT_INFO.instagram && (
-              <a
-                href={CONTACT_INFO.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="صفحه اینستاگرام درمارین"
-                className="mt-6 inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-brand transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
-              >
-               <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-              >
-                <g
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                >
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8A4 4 0 0 1 16 11.37m1.5-4.87h.01" />
-                </g>
-              </svg>
-              </a>
-            )}
           </div>
 
           {/* Quick links */}
@@ -124,14 +85,14 @@ export default function Footer() {
             </h3>
 
             <ul className="mt-6 space-y-4">
-              {FOOTER_SERVICES.map((service) => (
-                <li key={service.label}>
+              {services.slice(0, 5).map((service) => (
+                <li key={service.id}>
                   <Link
-                    to={service.href}
+                    to={`/booking?service=${service.id}`}
                     className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-brand"
                   >
                     <ArrowLeft size={13} />
-                    {service.label}
+                    {service.name}
                   </Link>
                 </li>
               ))}
@@ -145,47 +106,32 @@ export default function Footer() {
             </h3>
 
             <div className="mt-6 space-y-5 text-sm text-muted-foreground">
-              {CONTACT_INFO.address && (
+              {clinic.address && (
                 <div className="flex items-start gap-3">
                   <MapPin
                     size={18}
                     className="mt-1 shrink-0 text-brand"
                   />
                   <span className="leading-7">
-                    {CONTACT_INFO.address}
+                    {clinic.address}
                   </span>
                 </div>
               )}
 
-              {CONTACT_INFO.phone && (
+              {clinic.phone && (
                 <a
-                  href={`tel:${CONTACT_INFO.phone}`}
+                  href={`tel:${clinic.phone}`}
                   className="flex items-center gap-3 transition-colors hover:text-brand"
                 >
                   <Phone size={17} className="shrink-0 text-brand" />
-                  <span dir="ltr">{CONTACT_INFO.phone}</span>
+                  <span dir="ltr">{clinic.phone}</span>
                 </a>
               )}
-
-              {CONTACT_INFO.workingHours && (
-                <div className="flex items-start gap-3">
-                  <Clock3
-                    size={18}
-                    className="mt-0.5 shrink-0 text-brand"
-                  />
-                  <span className="leading-7">
-                    {CONTACT_INFO.workingHours}
-                  </span>
-                </div>
-              )}
-
-              {!CONTACT_INFO.address &&
-                !CONTACT_INFO.phone &&
-                !CONTACT_INFO.workingHours && (
+              {!clinic.address && !clinic.phone && (
                   <p className="leading-8">
                     اطلاعات تماس کلینیک به‌زودی در این بخش قرار می‌گیرد.
                   </p>
-                )}
+              )}
 
               <Link
                 to="/contact"

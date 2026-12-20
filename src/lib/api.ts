@@ -1,0 +1,79 @@
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api/v1").replace(/\/$/, "");
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+type CsrfResponse = { token: string };
+let csrfToken: string | null = null;
+let currentUser: { username: string; role: string } | null = null;
+
+function emit(name: string) {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(name));
+}
+
+async function getCsrfToken(): Promise<string> {
+  if (csrfToken) return csrfToken;
+  const response = await fetch(`${API_BASE_URL}/admin/auth/csrf`, { credentials: "include" });
+  if (!response.ok) throw new ApiError("دریافت توکن امنیتی ناموفق بود.", response.status);
+  csrfToken = ((await response.json()) as CsrfResponse).token;
+  return csrfToken;
+}
+
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (!path.startsWith("/public/") && !["GET", "HEAD", "OPTIONS"].includes(method) && !path.endsWith("/auth/login")) {
+    headers.set("X-XSRF-TOKEN", await getCsrfToken());
+  }
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, method, headers, credentials: "include" });
+  if (response.status === 204) return undefined as T;
+  const contentType = response.headers.get("content-type") ?? "";
+  const payload: unknown = contentType.includes("json") ? await response.json() : await response.text();
+  if (!response.ok) {
+    const problem = payload && typeof payload === "object" ? payload as { detail?: string; title?: string; code?: string } : null;
+    throw new ApiError(problem?.detail || problem?.title || (typeof payload === "string" && payload) || "ارتباط با سرویس انجام نشد.", response.status, problem?.code);
+  }
+  return payload as T;
+}
+
+export function getCurrentUser() { return currentUser; }
+export async function checkSession() {
+  try {
+    currentUser = await apiRequest<{ username: string; role: string }>("/admin/auth/me");
+    emit("dermarin-auth-change");
+    return currentUser;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      currentUser = null;
+      emit("dermarin-auth-change");
+      return null;
+    }
+    throw error;
+  }
+}
+export async function login(username: string, password: string) {
+  await getCsrfToken();
+  currentUser = await apiRequest<{ username: string; role: string }>("/admin/auth/login", { method: "POST", body: JSON.stringify({ username, password }) });
+  emit("dermarin-auth-change");
+  emit("dermarin-admin-change");
+  return currentUser;
+}
+export async function logout() {
+  await apiRequest<void>("/admin/auth/logout", { method: "POST" });
+  currentUser = null;
+  csrfToken = null;
+  emit("dermarin-auth-change");
+}
+
+export function apiErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "ارتباط با سرویس انجام نشد.";
+}

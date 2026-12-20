@@ -8,6 +8,7 @@ import HomePage from "@/pages/HomePage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { ContactPage } from "@/components/contact/ContactPage";
 import { BookingPage } from "@/pages/Booking";
+import BookingTrackingPage from "@/pages/BookingTrackingPage";
 import { SpecialistsPage } from "./pages/SpecialistsPage";
 import DashboardPage from "@/features/admin/dashboard/DashboardPage";
 import AppointmentsPage from "@/features/admin/appointments/AppointmentsPage";
@@ -19,6 +20,18 @@ import ReportsPage from "@/features/admin/reports/ReportsPage";
 import FinancePage from "@/features/admin/finance/FinancePage";
 import NotificationsPage from "@/features/admin/notifications/NotificationsPage";
 import SettingsPage from "@/features/admin/settings/SettingsPage";
+import { apiRequest } from "@/lib/api";
+
+async function submitBooking(data: import("@/components/booking/booking-data").BookingFormData) {
+  const [firstName, ...rest] = data.name.trim().split(/\s+/);
+  if (!data.slot) throw new Error("یک زمان مراجعه انتخاب کنید.");
+  const result = await apiRequest<{ trackingCode: string }>("/public/bookings", {
+    method: "POST",
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify({ serviceId: data.serviceId, specialistId: data.doctorId, startsAt: data.slot.start.toISOString(), customer: { firstName, lastName: rest.join(" ") || firstName, mobile: data.phone }, customerNote: data.note || null }),
+  });
+  return result;
+}
 
 export default function App() {
   return (
@@ -34,13 +47,10 @@ export default function App() {
           <Route
             path="/booking"
             element={
-              <BookingPage
-                onSubmitBooking={() =>
-                  Promise.resolve({ trackingCode: "" })
-                }
-              />
+              <BookingPage onSubmitBooking={submitBooking} />
             }
           />
+          <Route path="/booking/track" element={<BookingTrackingPage />} />
         </Route>
 
         {/* Admin Panel */}

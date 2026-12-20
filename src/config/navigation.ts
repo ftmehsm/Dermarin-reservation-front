@@ -9,4 +9,5 @@ export const NAV = [
   export const FOOTER_NAV = [
     ...NAV,
     { href: "/booking", label: "رزرو نوبت" },
+    { href: "/booking/track", label: "پیگیری نوبت" },
   ] as const;

@@ -1,75 +1,23 @@
-# React + TypeScript + Vite
+# فرانت‌اند درمارین
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+وب‌سایت کلینیک و پنل مدیریت با React، TypeScript و Vite. اطلاعات خدمات، متخصصان، رزروها و پنل مدیریت از بک‌اند Spring دریافت می‌شود.
 
-Currently, two official plugins are available:
+## اجرا
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. بک‌اند درمارین و PostgreSQL را اجرا کنید.
+2. `.env.example` را با نام `.env.local` کپی کنید و در صورت نیاز آدرس `VITE_API_BASE_URL` را تغییر دهید.
+3. اجرا کنید:
 
-## React Compiler
+   ```powershell
+   npm install
+   npm run dev
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+4. آدرس فرانت‌اند باید در متغیر `CORS_ALLOWED_ORIGINS` بک‌اند مجاز باشد. در اجرای پیش‌فرض Vite این آدرس `http://localhost:5173` است.
 
-## Expanding the ESLint configuration
+## بخش‌های متصل به API
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- سایت عمومی: فهرست خدمات و متخصصان، اطلاعات کلینیک، زمان‌های آزاد، ثبت و پیگیری/لغو نوبت، پیام تماس.
+- پنل مدیریت: ورود امن، خدمات، متخصصان و ساعات حضور، مشتریان، نوبت‌ها، تقویم و زمان‌های بسته، گزارش، پرداخت دستی، اعلان‌ها و تنظیمات کلینیک.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+راهنمای فارسی اتصال و فایل‌های اصلی در [`docs/frontend-api-integration-fa.md`](docs/frontend-api-integration-fa.md) است.

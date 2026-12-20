@@ -1,11 +1,12 @@
 import { ArrowLeft, Users } from "lucide-react";
 import { Link } from "react-router";
 
-import { SPECIALISTS } from "@/components/specialists/specialists-data";
+import { usePublicCatalog } from "@/lib/public-catalog";
 import { SpecialistCard } from "@/components/specialists/SpecialistCard";
 import { SpecialistsIntro } from "@/components/specialists/SpecialistsIntro";
 
 export function SpecialistsPage() {
+  const { specialists, loading, error } = usePublicCatalog();
   return (
     <main>
       {/* Hero */}
@@ -58,13 +59,13 @@ export function SpecialistsPage() {
 
           <span className="flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm text-muted-foreground">
             <Users className="size-4" />
-            {SPECIALISTS.length} عضو تیم
+            {specialists.length} عضو تیم
           </span>
         </div>
 
-        {SPECIALISTS.length > 0 ? (
+        {loading ? <p className="text-sm text-muted-foreground">در حال دریافت متخصصان…</p> : error ? <p role="alert" className="text-sm text-destructive">{error}</p> : specialists.length > 0 ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SPECIALISTS.map((specialist) => (
+            {specialists.map((specialist) => (
               <SpecialistCard
                 key={specialist.id}
                 specialist={specialist}

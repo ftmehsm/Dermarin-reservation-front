@@ -7,17 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Textarea } from "@/components/ui/textarea";
+import { apiRequest } from "@/lib/api";
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
-async function submitContactMessage(_data: {
+async function submitContactMessage(data: {
   name: string;
   phone: string;
   message: string;
 }) {
-  // اتصال API واقعی در این قسمت انجام می‌شود.
-  // تا قبل از اتصال API، ارسال پیام فعال نیست.
-  throw new Error("CONTACT_API_NOT_CONFIGURED");
+  return apiRequest<{ status: string }>("/public/contact-messages", { method: "POST", body: JSON.stringify({ name: data.name, mobile: data.phone, message: data.message }) });
 }
 
 export function ContactForm() {
@@ -26,6 +25,7 @@ export function ContactForm() {
   const [message, setMessage] = React.useState("");
   const [phoneOk, setPhoneOk] = React.useState(false);
   const [status, setStatus] = React.useState<FormStatus>("idle");
+  const [errorMessage, setErrorMessage] = React.useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,6 +33,7 @@ export function ContactForm() {
     if (!phoneOk || !name.trim() || !message.trim()) return;
 
     setStatus("loading");
+    setErrorMessage("");
 
     try {
       await submitContactMessage({
@@ -42,7 +43,8 @@ export function ContactForm() {
       });
 
       setStatus("success");
-    } catch {
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "ارسال پیام انجام نشد.");
       setStatus("error");
     }
   }
@@ -122,7 +124,7 @@ export function ContactForm() {
 
           {status === "error" && (
             <p role="alert" className="text-sm text-destructive sm:col-span-2">
-              ارسال پیام انجام نشد. سرویس ثبت پیام هنوز به سیستم متصل نشده است.
+              {errorMessage}
             </p>
           )}
 

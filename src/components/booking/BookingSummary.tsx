@@ -1,19 +1,21 @@
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 import { faNumber } from "@/lib/utils";
-import { SPECIALISTS } from "@/components/specialists/specialists-data";
-import { SERVICES } from "@/components/services/services-data";
+import type { PublicService } from "@/lib/public-catalog";
+import type { Specialist } from "@/components/specialists/specialists-data";
 import type { BookingFormData } from "./booking-data";
 
 type Props = {
   booking: BookingFormData;
   currentStep: number;
+  services: PublicService[];
+  specialists: Specialist[];
 };
 
-export function BookingSummary({ booking, currentStep }: Props) {
-  const service = SERVICES.find((item) => item.id === booking.serviceId);
+export function BookingSummary({ booking, currentStep, services, specialists }: Props) {
+  const service = services.find((item) => item.id === booking.serviceId);
 
-  const doctor = SPECIALISTS.find((item) => item.id === booking.doctorId);
+  const doctor = specialists.find((item) => item.id === booking.doctorId);
 
   const rows = [
     {
@@ -56,7 +58,7 @@ export function BookingSummary({ booking, currentStep }: Props) {
         <span className="text-sm text-muted-foreground">هزینه تقریبی</span>
 
         <span className="font-bold">
-          {service ? `از ${faNumber(service.from)} تومان` : "—"}
+          {service ? service.priceToman == null ? "پس از مشاوره" : `${faNumber(service.priceToman)} تومان` : "—"}
         </span>
       </div>
 

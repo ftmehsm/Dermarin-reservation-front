@@ -45,20 +45,3 @@ export const SPECIALIST_CATEGORIES = [
   },
 ];
 
-export const SPECIALISTS: Specialist[] = [];
-
-/*
-نمونه ساختار ثبت اطلاعات واقعی:
-
-{
-  id: "specialist-1",
-  name: "نام و نام خانوادگی",
-  role: "عنوان تخصصی",
-  photo: "/images/dermarin/specialist-1.jpg",
-  bio: "معرفی کوتاه و تأییدشده متخصص",
-  specialties: ["حوزه تخصصی اول", "حوزه تخصصی دوم"],
-  experience: "۵ سال",
-  days: ["شنبه", "دوشنبه", "چهارشنبه"],
-  icon: Stethoscope,
-}
-*/

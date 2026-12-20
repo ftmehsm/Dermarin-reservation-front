@@ -7,11 +7,6 @@ export const BOOKING_STEPS = [
   { label: "اطلاعات مراجعه‌کننده" },
 ];
 
-export const BOOKING_HOURS: [string, string][] = [
-  ["09:00", "12:45"],
-  ["16:00", "21:15"],
-];
-
 export type BookingFormData = {
   serviceId: string;
   doctorId: string;

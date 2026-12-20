@@ -4,7 +4,8 @@ export type AppointmentStatus =
   | "confirmed"
   | "completed"
   | "cancelled"
-  | "no_show";
+  | "no_show"
+  | "expired";
 
 export type PaymentStatus =
   | "unpaid"
@@ -106,7 +107,7 @@ export interface AdminNotification {
   createdAt: string;
 }
 
-export interface AdminMockState {
+export interface AdminState {
   appointments: Appointment[];
   customers: Customer[];
   specialists: AdminSpecialist[];
@@ -123,7 +124,7 @@ export interface AdminSettings {
   openingTime: string;
   closingTime: string;
   closedDays: string[];
-  defaultDurationMinutes: number;
   cancellationPolicy: string;
   onlineBookingEnabled: boolean;
 }
+

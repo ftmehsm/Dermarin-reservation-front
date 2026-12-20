@@ -1,121 +1,19 @@
-
-import { SlotPicker, type SlotValue } from "@/components/calendar/slot-picker";
-import { JALALI_WEEKDAYS, jalaliWeekday } from "@/lib/jalali";
-import { BOOKING_HOURS } from "./booking-data";
-import { SPECIALISTS } from "@/components/specialists/specialists-data";
-import { Photo } from "@/components/shared/Photo";
+import { useEffect, useMemo, useState } from "react";
+import { apiRequest } from "@/lib/api";
+import { formatJalali } from "@/lib/jalali";
+import { formatTime } from "@/lib/calendar-utils";
 import { cn } from "@/lib/utils";
+import type { SlotValue } from "@/components/calendar/slot-picker";
+import type { Specialist } from "@/components/specialists/specialists-data";
 
-type Props = {
-  doctor: string;
-  slot: SlotValue;
-  onDoctorChange: (id: string) => void;
-  onSlotChange: (slot: SlotValue) => void;
-  busy: (key: string) => { start: Date; end: Date }[];
-};
-
-export function BookingScheduleStep({
-  doctor,
-  slot,
-  onDoctorChange,
-  onSlotChange,
-  busy,
-}: Props) {
-  const selectedDoctor = SPECIALISTS.find(
-    (item) => item.id === doctor
-  );
-
-  return (
-    <div className="space-y-8">
-      <fieldset>
-        <legend className="mb-5 text-lg font-bold">
-          انتخاب پزشک یا متخصص
-        </legend>
-
-        {SPECIALISTS.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SPECIALISTS.map((item) => {
-              const selected = doctor === item.id;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    onDoctorChange(item.id);
-                    onSlotChange(null);
-                  }}
-                  className={cn(
-                    "flex items-center gap-3 rounded-2xl border p-4 text-start transition-all",
-                    selected
-                      ? "border-primary bg-primary/5 ring-1 ring-primary"
-                      : "border-border hover:border-primary/40 hover:bg-secondary/40"
-                  )}
-                >
-                  <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
-                    {item.photo ? (
-                      <Photo
-                        name={item.photo}
-                        alt={item.name}
-                      />
-                    ) : (
-                      <span className="text-sm font-bold text-muted-foreground">
-                        {item.name.slice(0, 1)}
-                      </span>
-                    )}
-                  </span>
-
-                  <span className="min-w-0">
-                    <span className="block font-semibold">
-                      {item.name}
-                    </span>
-
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {item.days?.join("، ") || "روزهای حضور مشخص نشده"}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">
-            اطلاعات پزشکان و متخصصان هنوز ثبت نشده است.
-          </p>
-        )}
-      </fieldset>
-
-      <div>
-        <h3 className="mb-4 text-lg font-bold">
-          انتخاب روز و ساعت مراجعه
-        </h3>
-
-        {selectedDoctor ? (
-          <SlotPicker
-            key={doctor}
-            value={slot}
-            onChange={onSlotChange}
-            duration={45}
-            hours={BOOKING_HOURS}
-            closedReason={(date) => {
-              const weekday =
-                JALALI_WEEKDAYS[jalaliWeekday(date)];
-
-              return weekday !== "جمعه" &&
-                !selectedDoctor.days?.includes(weekday)
-                ? `${selectedDoctor.name} روزهای ${weekday} در کلینیک حضور ندارند.`
-                : null;
-            }}
-            busy={busy}
-            days={21}
-          />
-        ) : (
-          <p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">
-            ابتدا پزشک یا متخصص موردنظر را انتخاب کنید.
-          </p>
-        )}
-      </div>
-    </div>
-  );
+type Props = { serviceId:string; duration:number; specialists:Specialist[]; doctor:string; slot:SlotValue; onDoctorChange:(id:string)=>void; onSlotChange:(slot:SlotValue)=>void };
+type SlotDto={startsAt:string;endsAt:string};
+const dayKey=(date:Date)=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const value=Object.fromEntries(parts.map(part=>[part.type,part.value]));return `${value.year}-${value.month}-${value.day}`};
+export function BookingScheduleStep({serviceId,duration,specialists,doctor,slot,onDoctorChange,onSlotChange}:Props){
+ const [day,setDay]=useState(()=>dayKey(new Date()));const [slots,setSlots]=useState<SlotDto[]>([]);const [loading,setLoading]=useState(false);const [error,setError]=useState("");
+ const days=useMemo(()=>Array.from({length:21},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d}),[]);
+ const selected=specialists.find(x=>x.id===doctor);
+ useEffect(()=>{if(!serviceId||!doctor){setSlots([]);return;}let live=true;setLoading(true);setError("");apiRequest<SlotDto[]>(`/public/availability?serviceId=${encodeURIComponent(serviceId)}&specialistId=${encodeURIComponent(doctor)}&from=${day}&to=${day}`).then(x=>{if(live)setSlots(x)}).catch(e=>{if(live){setSlots([]);setError(e instanceof Error?e.message:"دریافت زمان‌های آزاد انجام نشد.")}}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[serviceId,doctor,day]);
+ return <div className="space-y-7"><fieldset><legend className="mb-4 text-lg font-bold">انتخاب پزشک یا متخصص</legend>{specialists.length?<div className="grid gap-3 sm:grid-cols-2">{specialists.map(item=><button key={item.id} type="button" aria-pressed={doctor===item.id} onClick={()=>{onDoctorChange(item.id);onSlotChange(null)}} className={cn("flex items-center gap-3 rounded-2xl border p-4 text-start",doctor===item.id?"border-primary bg-primary/5":"border-border hover:bg-secondary/40")}><span className="grid size-12 place-items-center overflow-hidden rounded-full bg-secondary">{item.photo?<img src={item.photo} alt={item.name} className="size-full object-cover"/>:<item.icon className="size-6 text-primary"/>}</span><span><b className="block">{item.name}</b><span className="text-xs text-muted-foreground">{item.role}</span></span></button>)}</div>:<p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">برای این خدمت متخصص فعالی ثبت نشده است.</p>}</fieldset>
+ <section><h3 className="mb-4 text-lg font-bold">انتخاب روز و ساعت مراجعه</h3>{!selected?<p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">ابتدا متخصص را انتخاب کنید.</p>:<><div className="flex gap-2 overflow-x-auto pb-2">{days.map(d=><button key={dayKey(d)} type="button" onClick={()=>{setDay(dayKey(d));onSlotChange(null)}} className={cn("min-w-16 rounded-xl border px-2 py-2 text-center text-xs",day===dayKey(d)?"border-primary bg-primary text-primary-foreground":"border-border hover:bg-accent")}><span className="block">{formatJalali(d,{weekday:true}).split("،")[0]}</span><span>{formatJalali(d)}</span></button>)}</div>{loading?<p className="p-4 text-sm text-muted-foreground">در حال دریافت زمان‌های آزاد…</p>:error?<p role="alert" className="p-4 text-sm text-destructive">{error}</p>:slots.length?<div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{slots.map(s=>{const start=new Date(s.startsAt),end=new Date(s.endsAt),active=slot?.start.getTime()===start.getTime();return <button key={s.startsAt} type="button" aria-pressed={active} onClick={()=>onSlotChange(active?null:{start,end})} className={cn("rounded-xl border px-3 py-2 text-sm",active?"border-primary bg-primary text-primary-foreground":"border-border hover:bg-accent")}>{formatTime(start)}</button>})}</div>:<p className="rounded-xl bg-secondary/50 p-4 text-sm text-muted-foreground">برای این روز زمان آزادی ثبت نشده است.</p>}<p className="mt-3 text-xs text-muted-foreground">مدت این نوبت {duration.toLocaleString("fa-IR")} دقیقه است.</p></>}</section></div>
 }

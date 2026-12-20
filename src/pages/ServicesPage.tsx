@@ -2,11 +2,12 @@ import { Sparkles } from "lucide-react";
 
 import { Reveal } from "@/components/animations/reveal";
 
-import { SERVICES } from "../components/services/services-data";
+import { usePublicCatalog } from "@/lib/public-catalog";
 import { ServiceCard } from "@/components/services/ServiceCard";
 import { ServicesInfo } from "@/components/services/ServicesInfo";
 
 export function ServicesPage() {
+  const { services, loading, error } = usePublicCatalog();
   return (
     <>
       <section className="relative overflow-hidden border-b border-border bg-secondary/30">
@@ -52,7 +53,7 @@ export function ServicesPage() {
         </div>
 
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {SERVICES.map((service, index) => (
+          {loading ? <li className="text-sm text-muted-foreground">در حال دریافت خدمات…</li> : error ? <li role="alert" className="text-sm text-destructive">{error}</li> : services.map((service, index) => (
             <li key={service.id} className="h-full">
               <Reveal delay={(index % 3) * 70} className="h-full">
                 <ServiceCard service={service} index={index} />

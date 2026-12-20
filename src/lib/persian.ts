@@ -7,22 +7,24 @@ import { en, fa } from "./utils";
 
 /* ---------- mobile ---------- */
 
-/** Normalizes «۰۹۱۲…», «+98912…», «0098912…» to the 10-digit form «912…». */
+/** Normalizes «۰۹۱۲…», «+98912…», «0098912…» to the national form «0912…». */
 export function normalizeIranMobile(input: string): string {
   let d = en(input).replace(/\D/g, "");
   if (d.startsWith("0098")) d = d.slice(4);
   else if (d.startsWith("98") && d.length > 10) d = d.slice(2);
   if (d.startsWith("0")) d = d.slice(1);
-  return d.slice(0, 10);
+  const national = d.slice(0, 10);
+  return national ? `0${national}` : "";
 }
 
 export function isIranMobile(input: string): boolean {
-  return /^9\d{9}$/.test(normalizeIranMobile(input));
+  return /^09\d{9}$/.test(normalizeIranMobile(input));
 }
 
-/** «912 345 6789» — three groups, always LTR. */
+/** «912 345 6789» — prefix 0 omitted because PhoneInput displays «+98». */
 export function formatIranMobile(input: string): string {
-  const d = normalizeIranMobile(input);
+  const normalized = normalizeIranMobile(input);
+  const d = normalized.startsWith("0") ? normalized.slice(1) : normalized;
   return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join(" ");
 }
 
@@ -35,7 +37,8 @@ const OPERATORS: [RegExp, string][] = [
 ];
 
 export function mobileOperator(input: string): string | null {
-  const d = normalizeIranMobile(input);
+  const normalized = normalizeIranMobile(input);
+  const d = normalized.startsWith("0") ? normalized.slice(1) : normalized;
   if (d.length < 3) return null;
   return OPERATORS.find(([re]) => re.test(d))?.[1] ?? null;
 }

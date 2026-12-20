@@ -7,9 +7,8 @@ import { ClinicPulse } from "@/features/admin/dashboard/components/clinic-pulse"
 import { DailyAgenda } from "@/features/admin/dashboard/components/daily-agenda";
 import { RecentActivity } from "@/features/admin/dashboard/components/recent-activity";
 import { ServiceMix } from "@/features/admin/dashboard/components/service-mix";
-import { DemoNotice } from "@/features/admin/shared/admin-ui";
 import { useAdminState } from "@/features/admin/shared/use-admin-state";
-import { adminRepository } from "@/mocks/admin.repository";
+import { adminRepository } from "@/features/admin/admin.repository";
 import type { Appointment, AppointmentStatus } from "@/types/admin";
 
 export default function DashboardPage() {
@@ -20,12 +19,14 @@ export default function DashboardPage() {
     setSelected(appointment);
     setDialogOpen(true);
   };
-  const changeStatus = (id: string, status: AppointmentStatus) =>
-    adminRepository.updateAppointmentStatus(id, status);
+  const changeStatus = async (id: string, status: AppointmentStatus) => {
+    try { await adminRepository.updateAppointmentStatus(id, status); }
+    catch (error) { window.alert(error instanceof Error ? error.message : "تغییر وضعیت انجام نشد."); }
+  };
   return (
     <div className="mx-auto max-w-[1480px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <DemoNotice />
+        <p className="text-sm text-muted-foreground">اطلاعات زندهٔ کلینیک</p>
         <Link to="/admin/appointments" className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-white px-4 text-sm font-semibold transition-colors hover:bg-[#f3f4ed]">
           <Plus size={16} /> ثبت نوبت جدید
         </Link>
@@ -39,10 +40,10 @@ export default function DashboardPage() {
             onApprove={(id) => changeStatus(id, "confirmed")}
           />
           <ServiceMix state={state} />
+          <RecentActivity state={state} />
         </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.75fr)]">
-        <RecentActivity state={state} />
         <section className="flex flex-col justify-between rounded-2xl bg-[#e8ebdf] p-5 sm:p-6">
           <div>
             <p className="text-xs font-medium text-[#687151]">
@@ -73,3 +74,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

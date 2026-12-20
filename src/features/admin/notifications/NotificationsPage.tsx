@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, PageHeading, Surface } from "@/features/admin/shared/admin-ui";
 import { NotificationItem } from "@/features/admin/notifications/components/notification-item";
 import { useAdminState } from "@/features/admin/shared/use-admin-state";
-import { adminRepository } from "@/mocks/admin.repository";
+import { adminRepository } from "@/features/admin/admin.repository";
 
 export default function NotificationsPage() {
   const state = useAdminState();
@@ -15,3 +15,4 @@ export default function NotificationsPage() {
     <Surface>{items.length ? items.map((item) => <NotificationItem key={item.id} notification={item} onRead={() => adminRepository.markNotificationRead(item.id)} />) : <Empty title={filter === "unread" ? "همه اعلان‌ها خوانده شده‌اند" : "اعلانی ندارید"} description="اعلان‌های نوبت‌های تازه و تغییر وضعیت اینجا جمع می‌شوند." />}</Surface>
   </>;
 }
+

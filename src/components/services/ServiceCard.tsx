@@ -3,19 +3,18 @@ import { Clock, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 
 import { cn, fa, faNumber } from "@/lib/utils";
-import type { SERVICES } from "./services-data";
+import { serviceIcon, type PublicService } from "@/lib/public-catalog";
 
-type Service = (typeof SERVICES)[number];
+type Service = PublicService;
 
 type Props = {
   service: Service;
   index: number;
 };
 
-export function ServiceCard({ service }: Props) {
-  const Icon = service.icon;
-
-  const hasPrice = service.from > 0;
+export function ServiceCard({ service, index }: Props) {
+  const Icon = serviceIcon(service.category,index);
+  const hasPrice = service.priceToman != null;
 
   return (
     <article
@@ -30,7 +29,7 @@ export function ServiceCard({ service }: Props) {
         </span>
 
         <span className="rounded-full bg-secondary px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
-          {service.category}
+          {service.category === "skin" ? "پوست" : service.category === "scalp" ? "پوست سر و مو" : "پودولوژی"}
         </span>
       </div>
 
@@ -40,7 +39,7 @@ export function ServiceCard({ service }: Props) {
         </h2>
 
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
-          {service.desc}
+          {service.description}
         </p>
       </div>
 
@@ -53,13 +52,7 @@ export function ServiceCard({ service }: Props) {
           <p className="mt-1 text-sm font-bold">
             {hasPrice ? (
               <>
-                {faNumber(service.from)}
-                {service.to > service.from && (
-                  <>
-                    {" تا "}
-                    {faNumber(service.to)}
-                  </>
-                )}
+                {faNumber(service.priceToman!)}
                 <span className="mr-1 text-xs font-normal text-muted-foreground">
                   تومان
                 </span>
@@ -74,7 +67,7 @@ export function ServiceCard({ service }: Props) {
 
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="size-3.5" />
-          حدود {fa(service.min)} دقیقه
+          حدود {fa(service.durationMinutes)} دقیقه
         </div>
       </div>
 

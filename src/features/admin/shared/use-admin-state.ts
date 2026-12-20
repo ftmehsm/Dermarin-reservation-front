@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
-import { getAdminMockState } from "@/mocks/storage";
-import type { AdminMockState } from "@/types/admin";
+import { getAdminState, ensureAdminState, resetAdminState } from "@/features/admin/admin.repository";
+import { getCurrentUser } from "@/lib/api";
+import type { AdminState } from "@/types/admin";
 
-/** Subscribe pages to the mock repository; UI never reads localStorage directly. */
-export function useAdminState(): AdminMockState {
-  const [state, setState] = useState(getAdminMockState);
+/** Subscribe pages to the API-backed state cache. */
+export function useAdminState(): AdminState {
+  const [state, setState] = useState(getAdminState);
   useEffect(() => {
-    const refresh = () => setState(getAdminMockState());
-    window.addEventListener("dermarin-admin-change", refresh);
-    window.addEventListener("storage", refresh);
+    const update = () => setState(getAdminState());
+    const authChanged = () => {
+      if (getCurrentUser()) void ensureAdminState().catch(() => undefined);
+      else resetAdminState();
+    };
+    if (getCurrentUser()) void ensureAdminState().catch(() => undefined);
+    window.addEventListener("dermarin-admin-change", update);
+    window.addEventListener("dermarin-auth-change", authChanged);
     return () => {
-      window.removeEventListener("dermarin-admin-change", refresh);
-      window.removeEventListener("storage", refresh);
+      window.removeEventListener("dermarin-admin-change", update);
+      window.removeEventListener("dermarin-auth-change", authChanged);
     };
   }, []);
   return state;
 }
+

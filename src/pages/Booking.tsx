@@ -9,7 +9,7 @@ import { Stepper } from "@/components/ui/stepper";
 import { formatJalali } from "@/lib/jalali";
 import { formatTime } from "@/lib/calendar-utils";
 
-import { SPECIALISTS } from "@/components/specialists/specialists-data";
+import { usePublicCatalog } from "@/lib/public-catalog";
 
 import {  
   BOOKING_STEPS,
@@ -22,7 +22,6 @@ import { BookingScheduleStep } from "@/components/booking/BookingScheduleStep";
 import { BookingDetailsStep } from "@/components/booking/BookingDetailsStep";
 import { BookingSummary } from "@/components/booking/BookingSummary";
 import { BookingSuccess } from "@/components/booking/BookingSuccess";
-import { SERVICES } from "@/components/services/services-data";
 import { useSearchParams } from "react-router";
 
 type BookingResponse = {
@@ -36,6 +35,8 @@ type BookingPageProps = {
 export function BookingPage({ onSubmitBooking }: BookingPageProps) {
   const [step, setStep] = useState(0);
   const [searchParams] = useSearchParams();
+  const [bookingServiceId, setBookingServiceId] = useState(searchParams.get("service") ?? "");
+  const { services, specialists, loading: catalogLoading, error: catalogError } = usePublicCatalog(bookingServiceId);
 
   const [booking, setBooking] = useState<BookingFormData>(() => ({
     ...INITIAL_BOOKING_DATA,
@@ -46,12 +47,11 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
   const [error, setError] = useState("");
 
   const [trackingCode, setTrackingCode] = useState<string | null>(null);
-
-  const selectedService = SERVICES.find(
+  const selectedService = services.find(
     (item) => item.id === booking.serviceId,
   );
 
-  const selectedDoctor = SPECIALISTS.find((item) => item.id === booking.doctorId);
+  const selectedDoctor = specialists.find((item) => item.id === booking.doctorId);
 
   useEffect(() => {
     //go to the top of the page
@@ -70,9 +70,9 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
 
   const canContinue =
     step === 0
-      ? Boolean(booking.serviceId)
+      ? Boolean(booking.serviceId) && !catalogLoading && !catalogError
       : step === 1
-        ? Boolean(booking.doctorId && booking.slot)
+        ? Boolean(booking.doctorId && booking.slot) && !catalogLoading && !catalogError
         : booking.name.trim().length > 1 &&
           phoneOk &&
           booking.phone.trim().length > 0;
@@ -102,9 +102,9 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
       const response = await onSubmitBooking(booking);
 
       setTrackingCode(response.trackingCode);
-    } catch {
+    } catch (reason) {
       setError(
-        "ثبت درخواست با مشکل مواجه شد. اطلاعات خود را بررسی و دوباره تلاش کنید.",
+        reason instanceof Error ? reason.message : "ثبت درخواست با مشکل مواجه شد. دوباره تلاش کنید.",
       );
     } finally {
       setIsSubmitting(false);
@@ -148,17 +148,29 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
       <div className="mt-9 grid items-start gap-6 lg:grid-cols-[1fr_19rem] lg:gap-8">
         <div className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-7">
           {step === 0 && (
+            <>
+            {catalogLoading && <p className="mb-4 text-sm text-muted-foreground">در حال دریافت فهرست خدمات…</p>}
+            {catalogError && <p role="alert" className="mb-4 text-sm text-destructive">{catalogError}</p>}
             <BookingServiceStep
+              services={services}
               value={booking.serviceId}
               onChange={(value) => {
                 updateBooking("serviceId", value);
                 updateBooking("slot", null);
+                updateBooking("doctorId", "");
+                setBookingServiceId(value);
               }}
             />
+            </>
           )}
 
           {step === 1 && (
+            <>
+            {catalogError && <p role="alert" className="mb-4 text-sm text-destructive">{catalogError}</p>}
             <BookingScheduleStep
+              serviceId={booking.serviceId}
+              duration={selectedService?.durationMinutes ?? 0}
+              specialists={specialists}
               doctor={booking.doctorId}
               slot={booking.slot}
               onDoctorChange={(value) => {
@@ -168,8 +180,8 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
               onSlotChange={(value) => {
                 updateBooking("slot", value);
               }}
-              busy={() => []}
             />
+            </>
           )}
 
           {step === 2 && (
@@ -230,7 +242,7 @@ export function BookingPage({ onSubmitBooking }: BookingPageProps) {
           </div>
         </div>
 
-        <BookingSummary booking={booking} currentStep={step} />
+        <BookingSummary booking={booking} currentStep={step} services={services} specialists={specialists} />
       </div>
     </section>
   );

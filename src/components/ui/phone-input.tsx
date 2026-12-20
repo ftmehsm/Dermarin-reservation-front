@@ -7,7 +7,7 @@ import { formatIranMobile, isIranMobile, mobileOperator, normalizeIranMobile } f
 
 export interface PhoneInputProps {
   value?: string;
-  /** Receives the 10-digit national number («912…») and validity. */
+  /** Receives the 11-digit national number («0912…») and validity. */
   onChange?: (digits: string, valid: boolean) => void;
   className?: string;
   id?: string;
@@ -46,7 +46,7 @@ export function PhoneInput({ value, onChange, className, id, autoFocus }: PhoneI
         {valid && <Check className="size-4 text-success" />}
       </div>
       <p className="text-[11px] text-muted-foreground">
-        {op ? `اپراتور: ${op}` : digits.length === 10 && !valid ? <span className="text-destructive">شماره باید با ۹ شروع شود و ۱۰ رقم باشد</span> : "بدون صفر اول هم می‌توانید وارد کنید"}
+        {op ? `اپراتور: ${op}` : digits.length === 11 && !valid ? <span className="text-destructive">شماره باید با ۰۹ شروع شود و ۱۱ رقم باشد</span> : "با یا بدون صفر اول می‌توانید وارد کنید"}
       </p>
     </div>
   );

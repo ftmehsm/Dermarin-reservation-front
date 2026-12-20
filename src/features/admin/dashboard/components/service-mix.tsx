@@ -1,9 +1,9 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
-import type { AdminMockState } from "@/types/admin";
+import type { AdminState } from "@/types/admin";
 
 const tones = ["bg-[#98a66e]", "bg-[#c89c83]", "bg-[#879185]", "bg-[#c7b790]"];
-export function ServiceMix({ state }: { state: AdminMockState }) {
+export function ServiceMix({ state }: { state: AdminState }) {
   const counts = state.services
     .map((service) => ({
       service,
@@ -57,3 +57,4 @@ export function ServiceMix({ state }: { state: AdminMockState }) {
     </section>
   );
 }
+
