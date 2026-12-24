@@ -24,17 +24,7 @@ function emit(name: string) {
   }
 }
 
-function getCookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
 
-  const cookie = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith(`${name}=`));
-
-  if (!cookie) return null;
-
-  return decodeURIComponent(cookie.substring(name.length + 1));
-}
 
 async function getCsrfToken(): Promise<string> {
   const response = await fetch(
