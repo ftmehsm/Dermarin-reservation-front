@@ -43,30 +43,24 @@ async function getCsrfToken(): Promise<string> {
       method: "GET",
       credentials: "include",
       cache: "no-store",
-    },
+    }
   );
 
   if (!response.ok) {
     throw new ApiError(
       "دریافت توکن امنیتی ناموفق بود.",
-      response.status,
+      response.status
     );
   }
 
-  const result = (await response.json()) as CsrfResponse;
-  const cookieToken = getCookie("XSRF-TOKEN");
+  const data = (await response.json()) as CsrfResponse;
 
-  if (!cookieToken) {
-    throw new Error("CSRF Cookie در مرورگر دریافت نشد.");
+  if (!data.token) {
+    throw new Error("CSRF token در پاسخ سرور وجود ندارد.");
   }
 
-  if (cookieToken !== result.token) {
-    throw new Error("مقدار CSRF Cookie با پاسخ سرور مطابقت ندارد.");
-  }
-
-  return cookieToken;
+  return data.token;
 }
-
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {},
