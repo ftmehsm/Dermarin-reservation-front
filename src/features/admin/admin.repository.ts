@@ -1,5 +1,6 @@
 import type { AdminState, AdminService, AdminSpecialist, Appointment, AppointmentStatus, Customer, AdminSettings } from "@/types/admin";
 import { apiRequest, apiErrorMessage, ApiError } from "@/lib/api";
+import { invalidateCatalog, invalidateAvailability, queryClient, publicKeys } from "@/lib/public-queries";
 
 const empty: AdminState = { appointments: [], customers: [], specialists: [], services: [], payments: [], notifications: [], settings: { clinicName: "", phone: "", address: "", openingTime: "", closingTime: "", closedDays: [], cancellationPolicy: "", onlineBookingEnabled: false } };
 let state = empty;
@@ -61,6 +62,7 @@ export function ensureAdminState() {
   return loaded ? Promise.resolve(state) : refresh();
 }
 export function resetAdminState() {
+  queryClient.clear();
   loaded = false;
   state = empty;
   emit();
@@ -69,6 +71,16 @@ export const getAdminState = () => state;
 const serviceBody = (x: Partial<AdminService>) => ({ name:x.name, category:x.category, description:x.description, durationMinutes:x.durationMinutes, priceToman:x.price ?? null, active:x.isActive, onlineBooking:x.onlineBookingEnabled });
 const specialistBody = (x: Partial<AdminSpecialist>) => ({ displayName:x.name, title:x.role, bio:x.bio, photoUrl:x.photo, active:x.isActive });
 
+const runCatalog = <T,>(action: () => Promise<T>) => run(async () => {
+  const result = await action();
+  invalidateCatalog();
+  return result;
+});
+const runAvailability = <T,>(action: () => Promise<T>) => run(async () => {
+  const result = await action();
+  invalidateAvailability();
+  return result;
+});
 export const adminRepository = {
  getState: getAdminState,
  getCustomers: () => state.customers,
@@ -76,22 +88,22 @@ export const adminRepository = {
  updateCustomer: (id:string,x:Partial<Customer>) => run(async()=>apiRequest(`/admin/customers/${id}`,{method:"PUT",body:JSON.stringify({firstName:x.firstName,lastName:x.lastName,mobile:x.phone,email:x.email||null,notes:x.notes||null})})),
  deleteCustomer: (id:string) => run(async()=>apiRequest(`/admin/customers/${id}`,{method:"DELETE"})),
  getServices: () => state.services,
- createService: (x:Omit<AdminService,"id"|"createdAt"|"updatedAt">) => run(async()=>{const id=await apiRequest<string>("/admin/services",{method:"POST",body:JSON.stringify(serviceBody(x))});const all=await apiRequest<Array<{id:string;serviceIds:string[]}>>("/admin/specialists");for(const sp of all){const ids=sp.serviceIds??[];await apiRequest(`/admin/specialists/${sp.id}/services`,{method:"POST",body:JSON.stringify(x.isActive&&x.specialistIds.includes(sp.id)?[...new Set([...ids,id])]:ids)});}}),
- updateService: (id:string,x:Partial<AdminService>) => run(async()=>{await apiRequest(`/admin/services/${id}`,{method:"PUT",body:JSON.stringify(serviceBody(x))});const all=await apiRequest<Array<{id:string;serviceIds:string[]}>>("/admin/specialists");for(const sp of all){const ids=(sp.serviceIds??[]).filter(s=>s!==id);await apiRequest(`/admin/specialists/${sp.id}/services`,{method:"POST",body:JSON.stringify(x.isActive!==false&&x.specialistIds?.includes(sp.id)?[...ids,id]:ids)});}}),
- deleteService: (id:string) => run(async()=>apiRequest(`/admin/services/${id}`,{method:"DELETE"})),
+ createService: (x:Omit<AdminService,"id"|"createdAt"|"updatedAt">) => runCatalog(async()=>{const id=await apiRequest<string>("/admin/services",{method:"POST",body:JSON.stringify(serviceBody(x))});const all=await apiRequest<Array<{id:string;serviceIds:string[]}>>("/admin/specialists");for(const sp of all){const ids=sp.serviceIds??[];await apiRequest(`/admin/specialists/${sp.id}/services`,{method:"POST",body:JSON.stringify(x.isActive&&x.specialistIds.includes(sp.id)?[...new Set([...ids,id])]:ids)});}}),
+ updateService: (id:string,x:Partial<AdminService>) => runCatalog(async()=>{await apiRequest(`/admin/services/${id}`,{method:"PUT",body:JSON.stringify(serviceBody(x))});const all=await apiRequest<Array<{id:string;serviceIds:string[]}>>("/admin/specialists");for(const sp of all){const ids=(sp.serviceIds??[]).filter(s=>s!==id);await apiRequest(`/admin/specialists/${sp.id}/services`,{method:"POST",body:JSON.stringify(x.isActive!==false&&x.specialistIds?.includes(sp.id)?[...ids,id]:ids)});}}),
+ deleteService: (id:string) => runCatalog(async()=>apiRequest(`/admin/services/${id}`,{method:"DELETE"})),
  getSpecialists: () => state.specialists,
- createSpecialist: (x:Omit<AdminSpecialist,"id"|"createdAt"|"updatedAt">) => run(async()=>{const id=await apiRequest<string>("/admin/specialists",{method:"POST",body:JSON.stringify(specialistBody(x))});await apiRequest(`/admin/specialists/${id}/services`,{method:"POST",body:JSON.stringify(x.serviceIds)});return id;}),
- updateSpecialist: (id:string,x:Partial<AdminSpecialist>) => run(async()=>{await apiRequest(`/admin/specialists/${id}`,{method:"PUT",body:JSON.stringify(specialistBody(x))});await apiRequest(`/admin/specialists/${id}/services`,{method:"POST",body:JSON.stringify(x.serviceIds ?? [])});}),
- deleteSpecialist: (id:string) => run(async()=>{const item=state.specialists.find(x=>x.id===id);await apiRequest(`/admin/specialists/${id}`,{method:"PUT",body:JSON.stringify({displayName:item?.name,title:item?.role,bio:item?.bio,photoUrl:item?.photo,active:false})});}),
+ createSpecialist: (x:Omit<AdminSpecialist,"id"|"createdAt"|"updatedAt">) => runCatalog(async()=>{const id=await apiRequest<string>("/admin/specialists",{method:"POST",body:JSON.stringify(specialistBody(x))});await apiRequest(`/admin/specialists/${id}/services`,{method:"POST",body:JSON.stringify(x.serviceIds)});return id;}),
+ updateSpecialist: (id:string,x:Partial<AdminSpecialist>) => runCatalog(async()=>{await apiRequest(`/admin/specialists/${id}`,{method:"PUT",body:JSON.stringify(specialistBody(x))});await apiRequest(`/admin/specialists/${id}/services`,{method:"POST",body:JSON.stringify(x.serviceIds ?? [])});}),
+ deleteSpecialist: (id:string) => runCatalog(async()=>{const item=state.specialists.find(x=>x.id===id);await apiRequest(`/admin/specialists/${id}`,{method:"PUT",body:JSON.stringify({displayName:item?.name,title:item?.role,bio:item?.bio,photoUrl:item?.photo,active:false})});}),
  getAppointments: () => state.appointments,
- createAppointment: (x:Omit<Appointment,"id"|"createdAt"|"updatedAt"|"statusHistory">) => run(async()=>apiRequest("/admin/appointments",{method:"POST",body:JSON.stringify({customerId:x.customerId,serviceId:x.serviceId,specialistId:x.specialistId,startAt:x.startAt,customerNote:x.customerNote||null})})),
- updateAppointmentStatus: (id:string,status:AppointmentStatus,reason?:string) => run(async()=>{try { return await apiRequest(`/admin/appointments/${id}/status`,{method:"POST",body:JSON.stringify({status:status.toUpperCase(),reason})}); } catch (error) { if (error instanceof ApiError && error.status === 409) await refresh().catch(() => undefined); throw error; }}),
- updateAppointment: (id:string,x:Partial<Appointment>) => run(async()=>apiRequest(`/admin/appointments/${id}`,{method:"PUT",body:JSON.stringify({customerId:x.customerId,serviceId:x.serviceId,specialistId:x.specialistId,startAt:x.startAt,customerNote:x.customerNote||null})})),
- deleteAppointment: (id:string) => run(async()=>apiRequest(`/admin/appointments/${id}/status`,{method:"POST",body:JSON.stringify({status:"CANCELLED",reason:"لغو از پنل مدیریت"})})),
+ createAppointment: (x:Omit<Appointment,"id"|"createdAt"|"updatedAt"|"statusHistory">) => runAvailability(async()=>apiRequest("/admin/appointments",{method:"POST",body:JSON.stringify({customerId:x.customerId,serviceId:x.serviceId,specialistId:x.specialistId,startAt:x.startAt,customerNote:x.customerNote||null})})),
+ updateAppointmentStatus: (id:string,status:AppointmentStatus,reason?:string) => runAvailability(async()=>{try { return await apiRequest(`/admin/appointments/${id}/status`,{method:"POST",body:JSON.stringify({status:status.toUpperCase(),reason})}); } catch (error) { if (error instanceof ApiError && error.status === 409) await refresh().catch(() => undefined); throw error; }}),
+ updateAppointment: (id:string,x:Partial<Appointment>) => runAvailability(async()=>apiRequest(`/admin/appointments/${id}`,{method:"PUT",body:JSON.stringify({customerId:x.customerId,serviceId:x.serviceId,specialistId:x.specialistId,startAt:x.startAt,customerNote:x.customerNote||null})})),
+ deleteAppointment: (id:string) => runAvailability(async()=>apiRequest(`/admin/appointments/${id}/status`,{method:"POST",body:JSON.stringify({status:"CANCELLED",reason:"لغو از پنل مدیریت"})})),
  recordPayment: (appointmentId:string,paidAmount:number,method:string) => run(async()=>apiRequest(`/admin/appointments/${appointmentId}/payments`,{method:"POST",body:JSON.stringify({amountToman:paidAmount,method,note:""})})),
  markNotificationRead: (id:string) => run(async()=>apiRequest(`/admin/notifications/${id}/read`,{method:"PATCH"})),
  markAllNotificationsRead: () => run(async()=>apiRequest("/admin/notifications/read-all",{method:"POST"})),
- updateSettings: (x:AdminSettings) => run(async()=>{await apiRequest("/admin/settings",{method:"PATCH",body:JSON.stringify({clinicName:x.clinicName||null,phone:x.phone||null,address:x.address||null,timezone:"Asia/Tehran",onlineBooking:x.onlineBookingEnabled,cancellationPolicy:x.cancellationPolicy||null})});const weekdayNames=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"],iso=[6,7,1,2,3,4,5];const hours=weekdayNames.flatMap((day,index)=>x.closedDays.includes(day)?[]:[{weekday:iso[index],starts:x.openingTime,ends:x.closingTime}]);await apiRequest("/admin/settings/clinic-hours",{method:"PUT",body:JSON.stringify({hours})});}),
+ updateSettings: (x:AdminSettings) => run(async()=>{await apiRequest("/admin/settings",{method:"PATCH",body:JSON.stringify({clinicName:x.clinicName||null,phone:x.phone||null,address:x.address||null,timezone:"Asia/Tehran",onlineBooking:x.onlineBookingEnabled,cancellationPolicy:x.cancellationPolicy||null})});const weekdayNames=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"],iso=[6,7,1,2,3,4,5];const hours=weekdayNames.flatMap((day,index)=>x.closedDays.includes(day)?[]:[{weekday:iso[index],starts:x.openingTime,ends:x.closingTime}]);await apiRequest("/admin/settings/clinic-hours",{method:"PUT",body:JSON.stringify({hours})});void queryClient.invalidateQueries({queryKey:publicKeys.clinic});invalidateAvailability();}),
 };
 
 

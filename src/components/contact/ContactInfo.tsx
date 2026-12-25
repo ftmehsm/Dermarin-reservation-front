@@ -1,13 +1,10 @@
-import { useEffect, useState } from "react";
 import { MapPin, Phone } from "lucide-react";
-import { apiRequest } from "@/lib/api";
+import { useClinicInfo } from "@/lib/public-queries";
 
-type Clinic = { clinic_name?: string; phone?: string; address?: string };
 
 export function ContactInfo() {
-    const [clinic, setClinic] = useState<Clinic>({});
-    const [error, setError] = useState("");
-    useEffect(() => { let active = true; apiRequest<Clinic>("/public/clinic").then((value) => { if (active) setClinic(value); }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "دریافت اطلاعات کلینیک انجام نشد."); }); return () => { active = false; }; }, []);
+    const { data: clinic = {}, error: clinicError } = useClinicInfo();
+    const error = clinicError?.message ?? "";
     const visibleItems = [
       { id: "address", title: "آدرس مجموعه", value: clinic.address ?? "", icon: MapPin },
       { id: "phone", title: "شماره تماس", value: clinic.phone ?? "", icon: Phone },

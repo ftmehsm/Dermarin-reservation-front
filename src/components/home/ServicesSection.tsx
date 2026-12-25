@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
-import { usePublicCatalog, serviceIcon } from "@/lib/public-catalog";
+import { usePublicServices, serviceIcon } from "@/lib/public-catalog";
 
 export default function ServicesSection() {
-  const { services, loading, error } = usePublicCatalog();
+  const { services, loading, error } = usePublicServices();
   return (
     <section className="mx-auto max-w-7xl px-6 py-20">
 

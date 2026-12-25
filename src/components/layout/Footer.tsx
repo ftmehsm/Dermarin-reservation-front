@@ -1,16 +1,14 @@
 
 import { Link } from "react-router";
-import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpLeft, MapPin, Phone, Sparkles } from "lucide-react";
 
 import { FOOTER_NAV } from "@/config/navigation";
-import { apiRequest } from "@/lib/api";
-import { usePublicCatalog } from "@/lib/public-catalog";
+import { useClinicInfo } from "@/lib/public-queries";
+import { usePublicServices } from "@/lib/public-catalog";
 
 export default function Footer() {
-  const { services } = usePublicCatalog();
-  const [clinic, setClinic] = useState<{address?:string;phone?:string}>({});
-  useEffect(() => { let active = true; apiRequest<{address?:string;phone?:string}>("/public/clinic").then((value) => { if (active) setClinic(value); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const { services } = usePublicServices();
+  const { data: clinic = {} } = useClinicInfo();
   const quickLinks = FOOTER_NAV.filter(
     (item) => item.href !== "/booking"
   );

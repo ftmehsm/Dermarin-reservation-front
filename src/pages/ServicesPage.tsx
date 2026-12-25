@@ -2,12 +2,12 @@ import { Sparkles } from "lucide-react";
 
 import { Reveal } from "@/components/animations/reveal";
 
-import { usePublicCatalog } from "@/lib/public-catalog";
+import { usePublicServices } from "@/lib/public-catalog";
 import { ServiceCard } from "@/components/services/ServiceCard";
 import { ServicesInfo } from "@/components/services/ServicesInfo";
 
 export function ServicesPage() {
-  const { services, loading, error } = usePublicCatalog();
+  const { services, loading, error } = usePublicServices();
   return (
     <>
       <section className="relative overflow-hidden border-b border-border bg-secondary/30">
