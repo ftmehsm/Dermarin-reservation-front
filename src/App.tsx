@@ -1,5 +1,5 @@
-
 import { BrowserRouter, Routes, Route } from "react-router";
+import { lazy, Suspense } from "react";
 
 import MainLayout from "./components/layout/MainLayout";
 import AdminLayout from "./components/admin/AdminLayout";
@@ -23,14 +23,31 @@ import SettingsPage from "@/features/admin/settings/SettingsPage";
 import { apiRequest } from "@/lib/api";
 import { invalidateAvailability } from "@/lib/public-queries";
 
-async function submitBooking(data: import("@/components/booking/booking-data").BookingFormData) {
+const AboutPage = lazy(() => import("@/pages/AboutPage"));
+
+async function submitBooking(
+  data: import("@/components/booking/booking-data").BookingFormData,
+) {
   const [firstName, ...rest] = data.name.trim().split(/\s+/);
   if (!data.slot) throw new Error("یک زمان مراجعه انتخاب کنید.");
-  const result = await apiRequest<{ trackingCode: string }>("/public/bookings", {
-    method: "POST",
-    headers: { "Idempotency-Key": crypto.randomUUID() },
-    body: JSON.stringify({ serviceId: data.serviceId, specialistId: data.doctorId, startsAt: data.slot.start.toISOString(), customer: { firstName, lastName: rest.join(" ") || firstName, mobile: data.phone }, customerNote: data.note || null }),
-  });
+  const result = await apiRequest<{ trackingCode: string }>(
+    "/public/bookings",
+    {
+      method: "POST",
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+      body: JSON.stringify({
+        serviceId: data.serviceId,
+        specialistId: data.doctorId,
+        startsAt: data.slot.start.toISOString(),
+        customer: {
+          firstName,
+          lastName: rest.join(" ") || firstName,
+          mobile: data.phone,
+        },
+        customerNote: data.note || null,
+      }),
+    },
+  );
   invalidateAvailability();
   return result;
 }
@@ -42,15 +59,14 @@ export default function App() {
         {/* Public Website */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<Suspense fallback={<p className="mx-auto max-w-7xl px-5 py-12 text-muted-foreground">در حال بارگذاری…</p>}><AboutPage /></Suspense>} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/specialists" element={<SpecialistsPage />} />
           <Route path="/contact" element={<ContactPage />} />
 
           <Route
             path="/booking"
-            element={
-              <BookingPage onSubmitBooking={submitBooking} />
-            }
+            element={<BookingPage onSubmitBooking={submitBooking} />}
           />
           <Route path="/booking/track" element={<BookingTrackingPage />} />
         </Route>
