@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./dashboard.css";
 import { ArrowLeft, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { AppointmentDialog } from "@/features/admin/appointments/components/appointment-dialog";
@@ -24,7 +25,7 @@ export default function DashboardPage() {
     catch (error) { window.alert(error instanceof Error ? error.message : "تغییر وضعیت انجام نشد."); }
   };
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5">
+    <div className="dashboard mx-auto w-full max-w-[1480px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">اطلاعات زندهٔ کلینیک</p>
         <Link to="/admin/appointments" className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-white px-4 text-sm font-semibold transition-colors hover:bg-[#f3f4ed]">
@@ -32,19 +33,21 @@ export default function DashboardPage() {
         </Link>
       </div>
       <ClinicPulse state={state} />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.75fr)]">
+      <div className="dashboard-primary">
         <DailyAgenda state={state} onEdit={openAppointment} />
-        <div className="space-y-5">
+        <div className="dashboard-attention">
           <AttentionQueue
             state={state}
             onApprove={(id) => changeStatus(id, "confirmed")}
           />
-          <ServiceMix state={state} />
-          <RecentActivity state={state} />
         </div>
       </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.75fr)]">
-        <section className="flex flex-col justify-between rounded-2xl bg-[#e8ebdf] p-5 sm:p-6">
+      <div className="dashboard-secondary">
+        <ServiceMix state={state} />
+        <RecentActivity state={state} />
+      </div>
+      <div className="dashboard-team">
+        <section className="dashboard-team-panel">
           <div>
             <p className="text-xs font-medium text-[#687151]">
               برنامه‌ریزی تیم
@@ -58,7 +61,7 @@ export default function DashboardPage() {
           </div>
           <Link
             to="/admin/specialists"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#465139]"
+            className="dashboard-team-link"
           >
             مدیریت متخصصان <ArrowLeft size={15} />
           </Link>

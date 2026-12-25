@@ -1,0 +1,108 @@
+.dashboard {
+  container: dashboard / inline-size;
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.dashboard-primary,
+.dashboard-secondary,
+.dashboard-attention {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-primary > *,
+.dashboard-secondary > *,
+.dashboard-attention > * {
+  min-width: 0;
+}
+
+.dashboard-pulse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.dashboard-pulse-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 15%);
+  gap: 1px;
+}
+
+.dashboard-pulse-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  grid-column: 1 / -1;
+}
+
+.dashboard-team-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  border-radius: 1rem;
+  background: #e8ebdf;
+  padding: 1.25rem 1.5rem;
+}
+
+.dashboard-team-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #465139;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dashboard-agenda {
+  container: agenda / inline-size;
+  min-width: 0;
+}
+
+.dashboard-agenda-row {
+  display: grid;
+  grid-template-columns: 3.2rem 1.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@container dashboard (min-width: 760px) {
+  .dashboard-primary {
+    grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.9fr);
+  }
+
+  .dashboard-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .dashboard-pulse-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    align-items: end;
+    gap: 2rem;
+  }
+}
+
+@container agenda (max-width: 440px) {
+  .dashboard-agenda-row {
+    grid-template-columns: 2.8rem 1.25rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .dashboard-agenda-row > :last-child {
+    grid-column: 3;
+    justify-self: start;
+  }
+}
